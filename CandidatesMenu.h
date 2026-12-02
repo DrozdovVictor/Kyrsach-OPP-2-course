@@ -187,6 +187,11 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
             break;
         }
         case 4: {
+            std::cout << "\n=== Список кандидатов ===\n";
+            printCandidatesTable(candidates);
+            break;
+        }
+        case 5: {
             int id = readInt("Введите id кандидата: ");
             try {
                 Candidate* c = candidates.findById(id);
@@ -195,11 +200,6 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
             catch (const NotFoundException& ex) {
                 std::cout << "Ошибка: " << ex.what() << "\n";
             }
-            break;
-        }
-        case 5: {
-            std::cout << "\n=== Список кандидатов ===\n";
-            printCandidatesTable(candidates);
             break;
         }
         case 6: {

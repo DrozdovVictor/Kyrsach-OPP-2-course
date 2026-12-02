@@ -34,7 +34,7 @@ inline Developer* createDeveloperInteractive() {
 
     Date birth = readDate("Дата рождения");
     ContactInfo contacts = readContactInfo("Контакты");
-    Date hire = readDate("Дата найма");
+    Date hire = readHireDate("Дата найма", birth);
     int grade = readInt(
         "Грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид): ",
         GRADE_JUNIOR, GRADE_LEAD);
@@ -55,7 +55,7 @@ inline Manager* createManagerInteractive() {
 
     Date birth = readDate("Дата рождения");
     ContactInfo contacts = readContactInfo("Контакты");
-    Date hire = readDate("Дата найма");
+    Date hire = readHireDate("Дата найма", birth);
 
     Manager* m = EmployeeFactory::createManager(
         name, birth, contacts, hire);
@@ -73,7 +73,7 @@ inline HRSpecialist* createHRInteractive() {
 
     Date birth = readDate("Дата рождения");
     ContactInfo contacts = readContactInfo("Контакты");
-    Date hire = readDate("Дата найма");
+    Date hire = readHireDate("Дата найма", birth);
 
     return EmployeeFactory::createHR(name, birth, contacts, hire);
 }
@@ -89,7 +89,7 @@ inline void createEmployeeMenu(Repository<Employee>& employees) {
                 Developer* d = createDeveloperInteractive();
                 std::cout << "\nСоздан:\n  " << *d;
                 employees.add(d);
-                std::cout << "  Сотрудник добавлен в систему.\n";
+                std::cout << "\n  Сотрудник добавлен в систему.\n";
             }
             catch (const ValidationException& ex) {
                 std::cout << "Ошибка: " << ex.what() << "\n";
@@ -115,7 +115,7 @@ inline void createEmployeeMenu(Repository<Employee>& employees) {
                 HRSpecialist* h = createHRInteractive();
                 std::cout << "\nСоздан:\n  " << *h;
                 employees.add(h);
-                std::cout << "  Сотрудник добавлен в систему.\n";
+                std::cout << "\n  Сотрудник добавлен в систему.\n";
             }
             catch (const ValidationException& ex) {
                 std::cout << "Ошибка: " << ex.what() << "\n";

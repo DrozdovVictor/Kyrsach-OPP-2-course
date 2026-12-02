@@ -90,9 +90,47 @@ namespace kyrsach {
     inline ContactInfo readContactInfo(const std::string& prompt) {
         std::cout << "--- " << prompt << " ---\n";
         ContactInfo c;
-        c.phone = readLine("Телефон: ");
-        c.email = readLine("Email:   ");
+
+        // Проверка телефона (формат РБ: начинается на +375 и длина около 13-14 символов)
+        while (true) {
+            c.phone = readLine("Телефон (формат +375XXXXXXXXX): ");
+            if (c.phone.length() >= 13 && c.phone.substr(0, 4) == "+375") {
+                break;
+            }
+            std::cout << "Ошибка: неверный формат телефона. Пример: +375291234567\n";
+        }
+
+        // Проверка почты (наличие @ и точки)
+        while (true) {
+            c.email = readLine("Email (например: name@mail.ru): ");
+            if (c.email.find('@') != std::string::npos && c.email.find('.') != std::string::npos) {
+                break;
+            }
+            std::cout << "Ошибка: email должен содержать символы '@' и '.'\n";
+        }
+
         return c;
     }
 
+    // Проверка, что кандидат не младше 15 лет
+    inline bool isAtLeast15Years(const Date& birth, const Date& hire) {
+        int age = hire.year - birth.year;
+        if (hire.month < birth.month || (hire.month == birth.month && hire.day < birth.day)) {
+            age--; // День рождения в этом году ещё не наступил
+        }
+        return age >= 15;
+    }
+
+    // Ввод даты найма с привязкой к дате рождения
+    inline Date readHireDate(const std::string& prompt, const Date& birthDate) {
+        while (true) {
+            Date hire = readDate(prompt);
+            if (!isAtLeast15Years(birthDate, hire)) {
+                std::cout << "Ошибка: сотрудник должен быть старше 15 лет на момент найма.\n";
+            }
+            else {
+                return hire;
+            }
+        }
+    }
 }
