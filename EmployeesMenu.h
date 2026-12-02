@@ -244,13 +244,6 @@ inline void editSkill(Employee* e) {
         return;
     }
 
-    // Выводим табличный вид
-    Table t({ "#", "Навык", "Уровень" });
-    for (int i = 0; i < (int)skills.size(); ++i) {
-        t.addRow({ std::to_string(i + 1), skills[i].name, std::to_string(skills[i].level) });
-    }
-    t.print();
-
     int idx = readInt("Выберите номер навыка (0-отмена): ", 0, skills.size());
     if (idx == 0) return;
 
@@ -279,13 +272,6 @@ inline void deleteSkill(Employee* e) {
         std::cout << "Нет навыков для удаления.\n";
         return;
     }
-
-    // Выводим табличный вид
-    Table t({ "#", "Навык", "Уровень" });
-    for (int i = 0; i < (int)skills.size(); ++i) {
-        t.addRow({ std::to_string(i + 1), skills[i].name, std::to_string(skills[i].level) });
-    }
-    t.print();
 
     int idx = readInt("Выберите номер навыка для удаления (0-отмена): ", 0, skills.size());
     if (idx == 0) return;
@@ -549,13 +535,63 @@ inline void deleteEmployee(Repository<Employee>& employees) {
     }
 }
 
+// Поиск сотрудника
+inline void searchEmployeeMenu(Repository<Employee>& employees) {
+    bool running = true;
+    while (running) {
+        std::cout << "\n--- ПОИСК СОТРУДНИКА ---\n"
+            << "  1. Поиск по ID\n"
+            << "  2. Поиск по ФИО\n"
+            << "  0. Назад\n"
+            << "------------------------\n";
+        int choice = readInt("Выбор: ", 0, 2);
+
+        if (choice == 1) {
+            int id = readInt("Введите id: ");
+            try {
+                Employee* e = employees.findById(id);
+                Table t({ "ID", "ФИО", "Роль", "Должность", "Статус" });
+                std::string st = (e->getStatus() == STATUS_ACTIVE) ? "Работает" : (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
+                Position* p = e->getPosition();
+                t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole(), p ? p->getTitle() : "—", st });
+                t.print();
+            }
+            catch (const NotFoundException&) {
+                std::cout << "Сотрудник с таким ID не найден.\n";
+            }
+        }
+        else if (choice == 2) {
+            std::string query = readLine("Введите ФИО или его часть: ");
+            if (query.empty()) continue;
+
+            std::string lowerQuery = toLower(query);
+
+            Table t({ "ID", "ФИО", "Роль", "Должность", "Статус" });
+            int found = 0;
+            for (Employee* e : employees.getAll()) {
+                if (toLower(e->getFullName()).find(lowerQuery) != std::string::npos) {
+                    std::string st = (e->getStatus() == STATUS_ACTIVE) ? "Работает" : (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
+                    Position* p = e->getPosition();
+                    t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole(), p ? p->getTitle() : "—", st });
+                    found++;
+                }
+            }
+            if (found > 0) t.print();
+            else std::cout << "Сотрудники с таким ФИО не найдены.\n";
+        }
+        else if (choice == 0) {
+            running = false;
+        }
+    }
+}
+
 inline void printEmployeesMenu() {
     std::cout << "\n--- СОТРУДНИКИ ---\n"
         << "  1. Создать\n"
         << "  2. Редактировать\n"
         << "  3. Удалить\n"
         << "  4. Показать всех\n"
-        << "  5. Найти по id\n"
+        << "  5. Поиск\n"
         << "  6. Специфичные операции\n"
         << "  7. Показать подробную информацию\n"
         << "  0. Назад\n"
@@ -575,7 +611,7 @@ inline void employeesMenu(Repository<Employee>& employees,
         }
         case 2: {
             int id = readInt("Введите id сотрудника для редактирования (0-отмена): ");
-            if (id == 0) return;
+            if (id == 0) break;
             try {
                 Employee* e = employees.findById(id);
                 std::cout << "\nВыбран сотрудник:\n  " << *e;
@@ -596,14 +632,7 @@ inline void employeesMenu(Repository<Employee>& employees,
             break;
         }
         case 5: {
-            int id = readInt("Введите id сотрудника: ");
-            try {
-                Employee* e = employees.findById(id);
-                std::cout << "\nНайден:\n  " << *e;
-            }
-            catch (const NotFoundException& ex) {
-                std::cout << "Ошибка: " << ex.what() << "\n";
-            }
+            searchEmployeeMenu(employees);
             break;
         }
         case 6: {

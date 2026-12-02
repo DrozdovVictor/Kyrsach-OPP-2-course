@@ -176,4 +176,36 @@ namespace kyrsach {
             }
         }
     }
+
+    // Вспомогательная функция для перевода строки в нижний регистр (UTF-8), т.к. стандартный std::tolower 
+    // не умеет работать с русскими буквами в UTF-8.
+    inline std::string toLower(std::string s) {
+        for (size_t i = 0; i < s.length(); ++i) {
+            unsigned char c = s[i];
+            if (c >= 'A' && c <= 'Z') {
+                s[i] = c + 32; // Латиница A-Z
+            }
+            else if (c == 0xD0) { // Первый байт кириллицы
+                if (i + 1 < s.length()) {
+                    unsigned char c2 = s[i + 1];
+                    if (c2 >= 0x90 && c2 <= 0x9F) { // А-П
+                        s[i + 1] = c2 + 0x20;
+                    }
+                    else if (c2 >= 0xA0 && c2 <= 0xAF) { // Р-Я
+                        s[i] = 0xD1;        // Меняем первый байт
+                        s[i + 1] = c2 - 0x20;
+                    }
+                }
+            }
+            else if (c == 0xD1) { // Первый байт для Ё и строчных р-я
+                if (i + 1 < s.length()) {
+                    unsigned char c2 = s[i + 1];
+                    if (c2 == 0x81) { // Ё
+                        s[i + 1] = 0x91; // ё
+                    }
+                }
+            }
+        }
+        return s;
+    }
 }

@@ -74,7 +74,7 @@ inline void printCandidatesMenu() {
         << "  2. Редактировать\n"
         << "  3. Удалить\n"
         << "  4. Показать всех\n"
-        << "  5. Найти по id\n"
+        << "  5. Поиск\n"
         << "  6. Показать подробную информацию\n"
         << "  0. Назад\n"
         << "-----------------\n";
@@ -165,6 +165,57 @@ inline void deleteCandidate(Repository<Candidate>& candidates) {
         std::cout << "Ошибка: " << ex.what() << "\n";
     }
 }
+
+// Поиск кандидата
+inline void searchCandidateMenu(Repository<Candidate>& candidates) {
+    bool running = true;
+    while (running) {
+        std::cout << "\n--- ПОИСК КАНДИДАТА ---\n"
+            << "  1. Поиск по ID\n"
+            << "  2. Поиск по ФИО\n"
+            << "  0. Назад\n"
+            << "-----------------------\n";
+        int choice = readInt("Выбор: ", 0, 2);
+
+        if (choice == 1) {
+            int id = readInt("Введите id: ");
+            try {
+                Candidate* c = candidates.findById(id);
+                Table t({ "ID", "ФИО", "Желаемая должность", "Статус" });
+                std::string st = (c->getStatus() == CAND_NEW) ? "Новый" : (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" : (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
+                Position* p = c->getDesiredPosition();
+                t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "—", st });
+                t.print();
+            }
+            catch (const NotFoundException&) {
+                std::cout << "Кандидат с таким ID не найден.\n";
+            }
+        }
+        else if (choice == 2) {
+            std::string query = readLine("Введите ФИО или его часть: ");
+            if (query.empty()) continue;
+
+            std::string lowerQuery = toLower(query);
+
+            Table t({ "ID", "ФИО", "Желаемая должность", "Статус" });
+            int found = 0;
+            for (Candidate* c : candidates.getAll()) {
+                if (toLower(c->getFullName()).find(lowerQuery) != std::string::npos) {
+                    std::string st = (c->getStatus() == CAND_NEW) ? "Новый" : (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" : (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
+                    Position* p = c->getDesiredPosition();
+                    t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "—", st });
+                    found++;
+                }
+            }
+            if (found > 0) t.print();
+            else std::cout << "Кандидаты с таким ФИО не найдены.\n";
+        }
+        else if (choice == 0) {
+            running = false;
+        }
+    }
+}
+
 inline void candidatesMenu(Repository<Candidate>& candidates,
     Repository<Position>& positions) {
     bool running = true;
@@ -208,14 +259,7 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
             break;
         }
         case 5: {
-            int id = readInt("Введите id кандидата: ");
-            try {
-                Candidate* c = candidates.findById(id);
-                std::cout << "\nНайден:\n  " << *c;
-            }
-            catch (const NotFoundException& ex) {
-                std::cout << "Ошибка: " << ex.what() << "\n";
-            }
+            searchCandidateMenu(candidates);
             break;
         }
         case 6: {
