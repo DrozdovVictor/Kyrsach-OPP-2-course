@@ -87,29 +87,72 @@ namespace kyrsach {
         }
     }
 
+    // Проверка телефона (формат РБ: начинается на +375 и длина около 13-14 символов)
+    inline bool isValidPhone(const std::string& phone) {
+        return phone.length() >= 13 && phone.substr(0, 4) == "+375";
+    }
+    // Проверка почты (наличие @ и точки)
+    inline bool isValidEmail(const std::string& email) {
+        return email.find('@') != std::string::npos && email.find('.') != std::string::npos;
+    }
+
     inline ContactInfo readContactInfo(const std::string& prompt) {
         std::cout << "--- " << prompt << " ---\n";
         ContactInfo c;
 
-        // Проверка телефона (формат РБ: начинается на +375 и длина около 13-14 символов)
         while (true) {
             c.phone = readLine("Телефон (формат +375XXXXXXXXX): ");
-            if (c.phone.length() >= 13 && c.phone.substr(0, 4) == "+375") {
+            if (isValidPhone(c.phone)) {
                 break;
             }
             std::cout << "Ошибка: неверный формат телефона. Пример: +375291234567\n";
         }
 
-        // Проверка почты (наличие @ и точки)
         while (true) {
             c.email = readLine("Email (например: name@mail.ru): ");
-            if (c.email.find('@') != std::string::npos && c.email.find('.') != std::string::npos) {
+            if (isValidEmail(c.email)) {
                 break;
             }
             std::cout << "Ошибка: email должен содержать символы '@' и '.'\n";
         }
 
         return c;
+    }
+    inline void editContacts(Person* p) {
+        ContactInfo c = p->getContacts(); // Берем текущие контакты
+
+        std::cout << "\nТекущий телефон: " << c.phone << "\n";
+        std::cout << "Текущий Email:   " << c.email << "\n";
+        std::cout << "(Нажмите Enter, чтобы оставить текущее значение)\n";
+
+        // Редактирование телефона
+        while (true) {
+            std::string newPhone = readLine("Новый телефон: ");
+            if (newPhone.empty()) {
+                break; // Оставляем старый
+            }
+            if (isValidPhone(newPhone)) {
+                c.phone = newPhone;
+                break; // Новый валидный
+            }
+            std::cout << "Ошибка: неверный формат. Пример: +375291234567\n";
+        }
+
+        // Редактирование почты
+        while (true) {
+            std::string newEmail = readLine("Новый Email: ");
+            if (newEmail.empty()) {
+                break; // Оставляем старый
+            }
+            if (isValidEmail(newEmail)) {
+                c.email = newEmail;
+                break; // Новый валидный
+            }
+            std::cout << "Ошибка: email должен содержать '@' и '.'\n";
+        }
+
+        p->setContacts(c); // Сохраняем изменения
+        std::cout << "Контакты сохранены.\n";
     }
 
     // Проверка, что кандидат не младше 15 лет

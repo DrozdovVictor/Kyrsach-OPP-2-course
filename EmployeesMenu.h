@@ -265,9 +265,6 @@ inline void deleteSkill(Employee* e) {
 }
 
 // Manager: добавить подчинённого
-// Здесь ДВЕ проверки:
-//   1) canManage() — полиморфный запрос «умеет ли управлять»
-//   2) dynamic_cast — доступ к методу addSubordinate
 inline void showSubordinates(Employee* e) {
     Manager* m = dynamic_cast<Manager*>(e);
     if (!m) return;
@@ -365,7 +362,7 @@ inline void hireCandidate(Repository<Employee>& employees, Repository<Candidate>
         << "  3. HR-специалист\n";
     int role = readInt("Выбор: ", 1, 3);
 
-    Date today = readDate("Дата найма");
+    Date today = readHireDate("Дата найма", c->getBirthDay());
     Employee* newEmp = nullptr;
 
     if (role == 1) {
@@ -462,10 +459,17 @@ inline void editEmployee(Employee* e, Repository<Position>& positions) {
         int choice = readInt("Выбор: ", 0, max_opt);
 
         if (choice == 1) {
-            e->setFullName(readLine("Новое ФИО: "));
+            std::string newName = readLine("Новое ФИО (0 - отмена): ");
+            if (newName == "0") continue;
+            if (newName.empty()) {
+                std::cout << "ФИО не может быть пустым.\n";
+                continue;
+            }
+            e->setFullName(newName);
+            std::cout << "ФИО успешно изменено.\n";
         }
         else if (choice == 2) {
-            e->setContacts(readContactInfo("Новые контакты"));
+            editContacts(e);
         }
         else if (choice == 3) {
             changeStatus(e);
@@ -474,9 +478,11 @@ inline void editEmployee(Employee* e, Repository<Position>& positions) {
             assignPosition(e, positions);
         }
         else if (choice == 5 && dynamic_cast<Developer*>(e)) {
-            int g = readInt("Новый грейд (0-3): ", GRADE_JUNIOR, GRADE_LEAD);
-            dynamic_cast<Developer*>(e)->setGrade(g);
-            std::cout << "Грейд обновлён.\n";
+            int g = readInt("Новый грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид, -1-отмена): ", -1, GRADE_LEAD);
+            if (g != -1) {
+                dynamic_cast<Developer*>(e)->setGrade(g);
+                std::cout << "Грейд обновлён.\n";
+            }
         }
         else if (choice == 0) {
             running = false;

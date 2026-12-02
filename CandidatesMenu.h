@@ -9,8 +9,10 @@ inline std::string gradeToStr(int g);
 
 inline void candChangeStatus(Candidate* c) {
     int status = readInt(
-        "Статус (0-новый, 1-собеседование, 2-оффер, 3-отказ): ",
-        CAND_NEW, CAND_REJECTED);
+        "Статус (0-новый, 1-собеседование, 2-оффер, 3-отказ, -1-отмена): ",
+        -1, CAND_REJECTED);
+    if (status == -1) return;
+
     try {
         c->setStatus(status);
         std::cout << "Статус изменён.\n";
@@ -118,13 +120,27 @@ inline void editCandidate(Candidate* c, Repository<Position>& positions) {
         int choice = readInt("Выбор: ", 0, 5);
 
         if (choice == 1) {
-            c->setFullName(readLine("Новое ФИО: "));
+            std::string newName = readLine("Новое ФИО (0 - отмена): ");
+            if (newName == "0") continue;
+            if (newName.empty()) {
+                std::cout << "ФИО не может быть пустым.\n";
+                continue;
+            }
+            c->setFullName(newName);
+            std::cout << "ФИО успешно изменено.\n";
         }
         else if (choice == 2) {
-            c->setContacts(readContactInfo("Новые контакты"));
+            editContacts(c);
         }
         else if (choice == 3) {
-            c->setResume(readLine("Новое резюме: "));
+            std::string newResume = readLine("Новое резюме (0 - отмена): ");
+            if (newResume == "0") continue;
+            if (newResume.empty()) {
+                std::cout << "Резюме не может быть пустым.\n";
+                continue;
+            }
+            c->setResume(newResume);
+            std::cout << "Резюме успешно изменено.\n";
         }
         else if (choice == 4) {
             candChangeStatus(c);
