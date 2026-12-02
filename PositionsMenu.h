@@ -10,9 +10,9 @@ inline std::string gradeToStr(int g);
 
 inline void printPositionsMenu() {
     std::cout << "\n--- ДОЛЖНОСТИ ---\n"
-        << "  1. Показать все\n"
-        << "  2. Создать\n"
-        << "  3. Удалить\n"
+        << "  1. Создать\n"
+        << "  2. Удалить\n"
+        << "  3. Показать все\n"
         << "  0. Назад\n"
         << "-----------------\n";
 }
@@ -26,7 +26,7 @@ inline Position* createPositionInteractive() {
     } while (title.empty());
 
     int grade = readInt(
-        "Грейд (0-юниор, 1-мидл, 2-сеньор, 3-лид): ",
+        "Грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид): ",
         GRADE_JUNIOR, GRADE_LEAD);
 
     return new Position(title, grade);
@@ -77,16 +77,6 @@ inline void positionsMenu(Repository<Position>& positions, Repository<Employee>&
 
         switch (choice) {
         case 1: {
-            std::cout << "\n=== Список должностей ===\n";
-            if (positions.empty()) {
-                std::cout << "  (пусто)\n";
-            }
-            else {
-                printPositionsTable(positions);
-            }
-            break;
-        }
-        case 2: {
             try {
                 Position* p = createPositionInteractive();
                 std::cout << "  Должность добавлена: " << p->getTitle() << "\n";
@@ -97,9 +87,19 @@ inline void positionsMenu(Repository<Position>& positions, Repository<Employee>&
             }
             break;
         }
-        case 3:
+        case 2:
             deletePositionInteractive(positions, employees, candidates);
             break;
+        case 3: {
+            std::cout << "\n=== Список должностей ===\n";
+            if (positions.empty()) {
+                std::cout << "  (пусто)\n";
+            }
+            else {
+                printPositionsTable(positions);
+            }
+            break;
+        }
         case 0:
             running = false;
             break;

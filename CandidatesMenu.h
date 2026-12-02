@@ -68,11 +68,11 @@ inline void candPrintDetails(Candidate* c) {
 
 inline void printCandidatesMenu() {
     std::cout << "\n--- КАНДИДАТЫ ---\n"
-        << "  1. Показать всех\n"
-        << "  2. Найти по id\n"
-        << "  3. Создать\n"
-        << "  4. Редактировать\n"
-        << "  5. Удалить\n"
+        << "  1. Создать\n"
+        << "  2. Редактировать\n"
+        << "  3. Удалить\n"
+        << "  4. Показать всех\n"
+        << "  5. Найти по id\n"
         << "  6. Показать подробную информацию\n"
         << "  0. Назад\n"
         << "-----------------\n";
@@ -158,22 +158,6 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
 
         switch (choice) {
         case 1: {
-            std::cout << "\n=== Список кандидатов ===\n";
-            printCandidatesTable(candidates);
-            break;
-        }
-        case 2: {
-            int id = readInt("Введите id кандидата: ");
-            try {
-                Candidate* c = candidates.findById(id);
-                std::cout << "\nНайден:\n  " << *c;
-            }
-            catch (const NotFoundException& ex) {
-                std::cout << "Ошибка: " << ex.what() << "\n";
-            }
-            break;
-        }
-        case 3: {
             try {
                 Candidate* c = createCandidateInteractive();
                 std::cout << "\nСоздан:\n  " << *c;
@@ -185,7 +169,7 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
             }
             break;
         }
-        case 4: {
+        case 2: {
             int id = readInt("Введите id кандидата для редактирования (0-отмена): ");
             if (id == 0) return;
             try {
@@ -198,8 +182,24 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
             }
             break;
         }
-        case 5: {
+        case 3: {
             deleteCandidate(candidates);
+            break;
+        }
+        case 4: {
+            int id = readInt("Введите id кандидата: ");
+            try {
+                Candidate* c = candidates.findById(id);
+                std::cout << "\nНайден:\n  " << *c;
+            }
+            catch (const NotFoundException& ex) {
+                std::cout << "Ошибка: " << ex.what() << "\n";
+            }
+            break;
+        }
+        case 5: {
+            std::cout << "\n=== Список кандидатов ===\n";
+            printCandidatesTable(candidates);
             break;
         }
         case 6: {

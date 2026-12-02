@@ -510,11 +510,11 @@ inline void deleteEmployee(Repository<Employee>& employees) {
 
 inline void printEmployeesMenu() {
     std::cout << "\n--- СОТРУДНИКИ ---\n"
-        << "  1. Показать всех\n"
-        << "  2. Найти по id\n"
-        << "  3. Создать\n"
-        << "  4. Редактировать\n"
-        << "  5. Удалить\n"
+        << "  1. Создать\n"
+        << "  2. Редактировать\n"
+        << "  3. Удалить\n"
+        << "  4. Показать всех\n"
+        << "  5. Найти по id\n"
         << "  6. Специфичные операции\n"
         << "  7. Показать подробную информацию\n"
         << "  0. Назад\n"
@@ -529,26 +529,10 @@ inline void employeesMenu(Repository<Employee>& employees,
 
         switch (choice) {
         case 1: {
-            std::cout << "\n=== Список сотрудников ===\n";
-            printEmployeesTable(employees);
-            break;
-        }
-        case 2: {
-            int id = readInt("Введите id сотрудника: ");
-            try {
-                Employee* e = employees.findById(id);
-                std::cout << "\nНайден:\n  " << *e;
-            }
-            catch (const NotFoundException& ex) {
-                std::cout << "Ошибка: " << ex.what() << "\n";
-            }
-            break;
-        }
-        case 3: {
             createEmployeeMenu(employees);
             break;
         }
-        case 4: {
+        case 2: {
             int id = readInt("Введите id сотрудника для редактирования (0-отмена): ");
             if (id == 0) return;
             try {
@@ -561,8 +545,24 @@ inline void employeesMenu(Repository<Employee>& employees,
             }
             break;
         }
-        case 5: {
+        case 3: {
             deleteEmployee(employees);
+            break;
+        }
+        case 4: {
+            std::cout << "\n=== Список сотрудников ===\n";
+            printEmployeesTable(employees);
+            break;
+        }
+        case 5: {
+            int id = readInt("Введите id сотрудника: ");
+            try {
+                Employee* e = employees.findById(id);
+                std::cout << "\nНайден:\n  " << *e;
+            }
+            catch (const NotFoundException& ex) {
+                std::cout << "Ошибка: " << ex.what() << "\n";
+            }
             break;
         }
         case 6: {
