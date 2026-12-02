@@ -204,9 +204,10 @@ inline void showSkills(Employee* e) {
         std::cout << "  У сотрудника пока нет навыков.\n";
         return;
     }
-    Table t({ "Навык", "Уровень" });
-    for (const auto& s : skills) {
-        t.addRow({ s.name, std::to_string(s.level) });
+
+    Table t({ "#", "Навык", "Уровень" });
+    for (int i = 0; i < (int)skills.size(); ++i) {
+        t.addRow({ std::to_string(i + 1), skills[i].name, std::to_string(skills[i].level) });
     }
     t.print();
 }
@@ -217,16 +218,17 @@ inline void addSkill(Employee* e) {
         return;
     }
 
-    std::string name = readLine("Название навыка: ");
-    if (name.empty()) {
-        std::cout << "Название не может быть пустым.\n";
-        return;
-    }
+    std::string name;
+    do {
+        name = readLine("Название навыка (0 - отмена): ");
+        if (name == "0") return;
+        if (name.empty()) std::cout << "Название не может быть пустым.\n";
+    } while (name.empty());
+
     int level = readInt("Уровень (1-5): ", 1, 5);
     try {
         d->addSkill(Skill{ name, level });
-        std::cout << "Навык добавлен (всего навыков: "
-            << d->getSkillsCount() << ").\n";
+        std::cout << "Навык добавлен (всего навыков: " << d->getSkillsCount() << ").\n";
     }
     catch (const ValidationException& ex) {
         std::cout << "Ошибка: " << ex.what() << "\n";
@@ -235,28 +237,56 @@ inline void addSkill(Employee* e) {
 inline void editSkill(Employee* e) {
     Developer* d = dynamic_cast<Developer*>(e);
     if (!d) return;
+
     auto& skills = const_cast<std::vector<Skill>&>(d->getSkills());
     if (skills.empty()) {
         std::cout << "Нет навыков для редактирования.\n";
         return;
     }
+
+    // Выводим табличный вид
+    Table t({ "#", "Навык", "Уровень" });
     for (int i = 0; i < (int)skills.size(); ++i) {
-        std::cout << "  " << (i + 1) << ". " << skills[i].name << " (" << skills[i].level << ")\n";
+        t.addRow({ std::to_string(i + 1), skills[i].name, std::to_string(skills[i].level) });
     }
+    t.print();
+
     int idx = readInt("Выберите номер навыка (0-отмена): ", 0, skills.size());
     if (idx == 0) return;
 
-    skills[idx - 1].level = readInt("Новый уровень (1-5): ", 1, 5);
-    std::cout << "Уровень навыка обновлён.\n";
+    Skill& s = skills[idx - 1];
+
+    // Меняем название (Enter - оставить)
+    std::string newName = readLine("Новое название (" + s.name + ", Enter - оставить): ");
+    if (!newName.empty()) {
+        s.name = newName;
+    }
+
+    // Меняем уровень (-1 - оставить)
+    int newLevel = readInt("Новый уровень (" + std::to_string(s.level) + ", -1 - оставить): ", -1, 5);
+    if (newLevel != -1) {
+        s.level = newLevel;
+    }
+
+    std::cout << "Навык успешно обновлён.\n";
 }
 inline void deleteSkill(Employee* e) {
     Developer* d = dynamic_cast<Developer*>(e);
     if (!d) return;
+
     auto& skills = const_cast<std::vector<Skill>&>(d->getSkills());
-    if (skills.empty()) return;
-    for (int i = 0; i < (int)skills.size(); ++i) {
-        std::cout << "  " << (i + 1) << ". " << skills[i].name << "\n";
+    if (skills.empty()) {
+        std::cout << "Нет навыков для удаления.\n";
+        return;
     }
+
+    // Выводим табличный вид
+    Table t({ "#", "Навык", "Уровень" });
+    for (int i = 0; i < (int)skills.size(); ++i) {
+        t.addRow({ std::to_string(i + 1), skills[i].name, std::to_string(skills[i].level) });
+    }
+    t.print();
+
     int idx = readInt("Выберите номер навыка для удаления (0-отмена): ", 0, skills.size());
     if (idx == 0) return;
 
@@ -351,8 +381,13 @@ inline void hireCandidate(Repository<Employee>& employees, Repository<Candidate>
     if (id == 0) return;
 
     Candidate* c = nullptr;
-    try { c = candidates.findById(id); }
-    catch (const NotFoundException& ex) { std::cout << "Ошибка: " << ex.what() << "\n"; return; }
+    try { 
+        c = candidates.findById(id); 
+    }
+    catch (const NotFoundException& ex) { 
+        std::cout << "Ошибка: " << ex.what() << "\n"; 
+        return; 
+    }
 
     // Убрали проверку на CAND_OFFERED, чтобы можно было нанять кандидата с оффером
 
