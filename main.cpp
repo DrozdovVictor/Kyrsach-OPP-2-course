@@ -78,7 +78,7 @@ int main() {
     }
     else {
         // ROLE_EMPLOYEE и все остальные
-        menuEmployee(currentUser, employees);
+        menuEmployee(currentUser, positions, employees, candidates, users);
     }
 
     return 0;

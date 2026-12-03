@@ -197,6 +197,36 @@ inline void assignPosition(Employee* e, Repository<Position>& positions) {
     std::cout << "Должность назначена.\n";
 }
 
+// Для всех сотрудников в их аккаунтах
+inline void editMyProfile(Employee* e) {
+    bool running = true;
+    while (running) {
+        std::cout << "\n--- РЕДАКТИРОВАНИЕ ПРОФИЛЯ ---\n"
+            << "  1. ФИО\n"
+            << "  2. Контакты\n"
+            << "  0. Назад\n"
+            << "------------------------------\n";
+        int choice = readInt("Выбор: ", 0, 2);
+
+        if (choice == 1) {
+            std::string newName = readLine("Новое ФИО (0 - отмена): ");
+            if (newName == "0") continue;
+            if (newName.empty()) {
+                std::cout << "ФИО не может быть пустым.\n";
+                continue;
+            }
+            e->setFullName(newName);
+            std::cout << "ФИО успешно изменено.\n";
+        }
+        else if (choice == 2) {
+            editContacts(e);
+        }
+        else if (choice == 0) {
+            running = false;
+        }
+    }
+}
+
 // Навыки
 inline void showSkills(Employee* e) {
     const auto& skills = e->getSkills();
