@@ -1,5 +1,181 @@
 #pragma once
 
+// МЕНЮ УПРАВЛЕНИЯ ПОЛЬЗОВАТЕЛЯМИ
+inline void createUserInteractive(User* currentUser, Repository<User>& users, Repository<Employee>& employees) {
+    std::cout << "\n--- СОЗДАНИЕ ПОЛЬЗОВАТЕЛЯ ---\n";
+    std::string login = readLine("Логин: ");
+    if (login.empty()) { std::cout << "Логин не может быть пустым.\n"; return; }
+
+    // Проверка на уникальность логина
+    for (User* u : users.getAll()) {
+        if (u->getLogin() == login) {
+            std::cout << "Ошибка: пользователь с таким логином уже существует.\n";
+            return;
+        }
+    }
+
+    std::string pass = readLine("Пароль: ");
+
+    std::cout << "Выберите роль:\n"
+        << "  1. HR-специалист\n"
+        << "  2. Менеджер\n"
+        << "  3. Сотрудник (Разработчик/Дизайнер и т.д.)\n"
+        << "  4. Кандидат (если у вас есть их ID)\n";
+    int roleChoice = readInt("Выбор (1-4): ", 1, 4);
+    int role = (roleChoice == 1) ? ROLE_HR : (roleChoice == 2) ? ROLE_MANAGER : ROLE_EMPLOYEE;
+
+    int personId = -1;
+    if (roleChoice <= 3) { // Если это сотрудник
+        std::cout << "\nСписок сотрудников:\n";
+        Table t({ "ID", "ФИО", "Роль" });
+        for (Employee* e : employees.getAll()) {
+            t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole() });
+        }
+        t.print();
+        personId = readInt("Введите ID сотрудника для привязки: ");
+
+        try { employees.findById(personId); }
+        catch (...) { std::cout << "Ошибка: Сотрудник с таким ID не найден.\n"; return; }
+    }
+    else {
+        personId = readInt("Введите ID кандидата: "); // Для простоты не проверяем в репозитории кандидатов
+    }
+
+    int newId = users.getNextAvailableId();
+    users.add(new User(newId, login, pass, role, personId));
+    std::cout << "Пользователь успешно создан! (ID: " << newId << ")\n";
+}
+inline void editUserInteractive(User* currentUser, Repository<User>& users, Repository<Employee>& employees) {
+    int id = readInt("Введите ID пользователя для редактирования (0-отмена): ");
+    if (id == 0) return;
+
+    User* target = nullptr;
+    try { target = users.findById(id); }
+    catch (...) { std::cout << "Пользователь не найден.\n"; return; }
+
+    bool running = true;
+    while (running) {
+        std::cout << "\n--- РЕДАКТИРОВАНИЕ ПОЛЬЗОВАТЕЛЯ #" << target->getId() << " ---\n"
+            << "  1. Логин\n"
+            << "  2. Пароль\n"
+            << "  3. Роль\n"
+            << "  4. Привязка к сотруднику\n"
+            << "  0. Назад\n"
+            << "---------------------------------\n";
+        int choice = readInt("Выбор: ", 0, 4);
+
+        switch (choice) {
+        case 1: {
+            std::string newLogin = readLine("Новый логин: ");
+            if (!newLogin.empty()) {
+                target->setLogin(newLogin);
+                std::cout << "Логин изменён.\n";
+            }
+            break;
+        }
+        case 2: {
+            std::string newPass = readLine("Новый пароль: ");
+            if (!newPass.empty()) {
+                target->setPassword(newPass);
+                std::cout << "Пароль изменён.\n";
+            }
+            break;
+        }
+        case 3: {
+            // ЗАЩИТА АДМИНА
+            if (target->getId() == currentUser->getId()) {
+                std::cout << "Ошибка: Вы не можете изменить свою роль администратора!\n";
+                break; // Выходим из switch, чтобы не менять роль
+            }
+            std::cout << "  1. HR-специалист\n  2. Менеджер\n  3. Сотрудник\n  4. Администратор\n";
+            int r = readInt("Новая роль: ", 1, 4);
+            int newRole = (r == 1) ? ROLE_HR : (r == 2) ? ROLE_MANAGER : (r == 3) ? ROLE_EMPLOYEE : ROLE_ADMIN;
+            target->setRole(newRole);
+            std::cout << "Роль изменена.\n";
+            break;
+        }
+        case 4: {
+            if (target->getRole() == ROLE_ADMIN) {
+                std::cout << "Администратору не нужна привязка к сотруднику.\n";
+                break;
+            }
+            int pid = readInt("Новый ID сотрудника (-1 - отвязать): ");
+            if (pid != -1) {
+                try {
+                    employees.findById(pid);
+                }
+                catch (...) {
+                    std::cout << "Ошибка: Сотрудник с таким ID не найден.\n";
+                    break;
+                }
+            }
+            target->setPersonId(pid);
+            std::cout << "Привязка обновлена.\n";
+            break;
+        }
+        case 0: {
+            running = false;
+            break;
+        }
+        }
+    }
+}
+inline void deleteUserInteractive(User* currentUser, Repository<User>& users) {
+    int id = readInt("Введите ID пользователя для удаления (0-отмена): ");
+    if (id == 0) return;
+
+    if (id == currentUser->getId()) {
+        std::cout << "Ошибка: Вы не можете удалить самого себя!\n";
+        return;
+    }
+
+    try {
+        users.removeById(id);
+        std::cout << "Пользователь удалён.\n";
+    }
+    catch (...) {
+        std::cout << "Пользователь с таким ID не найден.\n";
+    }
+}
+inline void menuUserManagement(User* currentUser, Repository<User>& users, Repository<Employee>& employees) {
+    bool running = true;
+    while (running) {
+        std::cout << "\n=== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ ===\n";
+
+        // ТАБЛИЧНЫЙ ВЫВОД ПОЛЬЗОВАТЕЛЕЙ
+        if (users.empty()) {
+            std::cout << "  (список пуст)\n";
+        }
+        else {
+            Table t({ "ID", "Логин", "Пароль", "Роль", "ID Сотрудника" });
+            for (User* u : users.getAll()) {
+                t.addRow({
+                    std::to_string(u->getId()),
+                    u->getLogin(),
+                    u->getPassword(), // В реальной системе пароли скрывают, но для курсовой можно показать
+                    u->getRoleName(),
+                    (u->getPersonId() == -1 ? "-" : std::to_string(u->getPersonId()))
+                    });
+            }
+            t.print();
+        }
+
+        std::cout << "  1. Создать пользователя\n"
+            << "  2. Редактировать пользователя\n"
+            << "  3. Удалить пользователя\n"
+            << "  0. Назад\n"
+            << "==================================\n";
+        int choice = readInt("Выбор: ", 0, 3);
+
+        switch (choice) {
+        case 1: createUserInteractive(currentUser, users, employees); break;
+        case 2: editUserInteractive(currentUser, users, employees); break;
+        case 3: deleteUserInteractive(currentUser, users); break;
+        case 0: running = false; break;
+        }
+    }
+}
+
 // МЕНЮ АДМИНИСТРАТОРА
 inline void printMenuAdmin(User* currentUser) {
     std::cout << "\n=== ГЛАВНОЕ МЕНЮ (АДМИНИСТРАТОР: " << currentUser->getLogin() << ") ===\n"
@@ -7,7 +183,7 @@ inline void printMenuAdmin(User* currentUser) {
         << "  2. Кандидаты\n"
         << "  3. Должности\n"
         << "  4. Отчёты\n"
-        << "  5. Управление пользователями (в разработке)\n"
+        << "  5. Управление пользователями\n"
         << "  6. Сохранить в файл\n"
         << "  7. Загрузить из файла\n"
         << "  0. Выход\n"
@@ -27,7 +203,10 @@ inline void menuAdmin(User* currentUser, Repository<Position>& positions,
         case 2: candidatesMenu(candidates, positions); break;
         case 3: positionsMenu(positions, employees, candidates); break;
         case 4: reportsMenu(employees, candidates); break;
-        case 5: std::cout << "\n[Панель управления пользователями появится в Шаге 5]\n"; break;
+        case 5: {
+            menuUserManagement(currentUser, users, employees);
+            break;
+        }
         case 6: {
             try {
                 Storage::saveAll(dataPrefix, positions, employees, candidates, users);
@@ -68,7 +247,7 @@ inline void menuAdmin(User* currentUser, Repository<Position>& positions,
 inline void printMenuHR(User* currentUser) {
     std::cout << "\n=== ГЛАВНОЕ МЕНЮ (HR: " << currentUser->getLogin() << ") ===\n"
         << "  1. Нанять кандидата\n"
-        << "  2. Управление кандидатами (CRUD, поиск, фильтр)\n"
+        << "  2. Управление кандидатами\n"
         << "  3. Управление должностями\n"
         << "  4. Отчёт: Кандидаты по статусам\n"
         << "  5. Сохранить в файл\n"
@@ -280,8 +459,8 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
 // МЕНЮ СОТРУДНИКА
 inline void printMenuEmployee(Employee* me) {
     std::cout << "\n=== МЕНЮ СОТРУДНИКА (" << me->getFullName() << ") ===\n"
-        << "  1. Мой профиль (просмотр)\n"
-        << "  2. Редактировать профиль (ФИО, контакты)\n"
+        << "  1. Мой профиль\n"
+        << "  2. Редактировать профиль\n"
         << "  3. Сохранить в файл\n"
         << "  4. Загрузить из файла\n"
         << "  0. Выход\n"
