@@ -1,2 +1,3 @@
 # id|fullName|bd_day|bd_mon|bd_year|phone|email|resume|status|desired_pos_idx
-3|Михаил|12|12|1990|стшк9уйимт|стшщуйтмсу|Я хочу у вас работать|1|-1
+3|Михаил|12|12|1990|+375111111111|mihail@gmail.com|Я хочу у вас работать|1|-1
+1|Никита|12|12|1990|+375111111111|nick@gmail.com|cbduiwqvbuidewq|0|-1

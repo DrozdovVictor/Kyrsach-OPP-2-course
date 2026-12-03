@@ -22,7 +22,7 @@ inline void printCreateEmployeeMenu() {
         << "--------------------------\n";
 }
 // Создание сотрудника
-inline Developer* createDeveloperInteractive() {
+inline Developer* createDeveloperInteractive(Repository<Employee>& employees) {
     std::cout << "\n--- Создание разработчика ---\n";
 
     std::string name;
@@ -39,11 +39,12 @@ inline Developer* createDeveloperInteractive() {
         "Грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид): ",
         GRADE_JUNIOR, GRADE_LEAD);
 
-    Developer* dev = EmployeeFactory::createDeveloper(
+    int newId = employees.getNextAvailableId();
+    Developer* dev = EmployeeFactory::createDeveloper(newId,
         name, birth, contacts, hire, grade);
     return dev;
 }
-inline Manager* createManagerInteractive() {
+inline Manager* createManagerInteractive(Repository<Employee>& employees) {
     std::cout << "\n--- Создание менеджера ---\n";
 
     std::string name;
@@ -57,11 +58,12 @@ inline Manager* createManagerInteractive() {
     ContactInfo contacts = readContactInfo("Контакты");
     Date hire = readHireDate("Дата найма", birth);
 
+    int newId = employees.getNextAvailableId();
     Manager* m = EmployeeFactory::createManager(
-        name, birth, contacts, hire);
+        newId, name, birth, contacts, hire);
     return m;
 }
-inline HRSpecialist* createHRInteractive() {
+inline HRSpecialist* createHRInteractive(Repository<Employee>& employees) {
     std::cout << "\n--- Создание HR-специалиста ---\n";
 
     std::string name;
@@ -75,7 +77,8 @@ inline HRSpecialist* createHRInteractive() {
     ContactInfo contacts = readContactInfo("Контакты");
     Date hire = readHireDate("Дата найма", birth);
 
-    return EmployeeFactory::createHR(name, birth, contacts, hire);
+    int newId = employees.getNextAvailableId();
+    return EmployeeFactory::createHR(newId, name, birth, contacts, hire);
 }
 inline void createEmployeeMenu(Repository<Employee>& employees) {
     bool running = true;
@@ -86,7 +89,7 @@ inline void createEmployeeMenu(Repository<Employee>& employees) {
         switch (choice) {
         case 1: {
             try {
-                Developer* d = createDeveloperInteractive();
+                Developer* d = createDeveloperInteractive(employees);
                 std::cout << "\nСоздан:\n  " << *d;
                 employees.add(d);
                 std::cout << "\n  Сотрудник добавлен в систему.\n";
@@ -99,7 +102,7 @@ inline void createEmployeeMenu(Repository<Employee>& employees) {
         }
         case 2: {
             try {
-                Manager* m = createManagerInteractive();
+                Manager* m = createManagerInteractive(employees);
                 std::cout << "\nСоздан:\n  " << *m;
                 employees.add(m);
                 std::cout << "  Сотрудник добавлен в систему.\n";
@@ -112,7 +115,7 @@ inline void createEmployeeMenu(Repository<Employee>& employees) {
         }
         case 3: {
             try {
-                HRSpecialist* h = createHRInteractive();
+                HRSpecialist* h = createHRInteractive(employees);
                 std::cout << "\nСоздан:\n  " << *h;
                 employees.add(h);
                 std::cout << "\n  Сотрудник добавлен в систему.\n";
@@ -134,21 +137,24 @@ inline void printEmployeeDetails(Employee* e) {
     Table t({ "Параметр", "Значение" });
     t.addRow({ "ID", std::to_string(e->getId()) });
     t.addRow({ "ФИО", e->getFullName() });
-    t.addRow({ "Роль", e->getRole() });
+    t.addRow({ "Дата рождения", formatDate(e->getBirthDay()) });
+    t.addRow({ "Телефон", e->getContacts().phone });
+    t.addRow({ "Email", e->getContacts().email });
+ 
+    Position* p = e->getPosition();
+    t.addRow({ "Должность", p ? p->getTitle() : "пусто" });
+    t.addRow({ "Дата найма", formatDate(e->getHireDate()) });
 
+    t.addRow({ "Роль", e->getRole() });
     std::string statusStr = (e->getStatus() == STATUS_ACTIVE) ? "Работает" :
         (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
     t.addRow({ "Статус", statusStr });
-
-    Position* p = e->getPosition();
-    t.addRow({ "Должность", p ? p->getTitle() : "пусто" });
-
     t.addRow({ "Обязанности", e->getDuties() });
 
     // Специфичные поля через dynamic_cast
     if (auto dev = dynamic_cast<Developer*>(e)) {
         t.addRow({ "Грейд", gradeToStr(dev->getGrade()) });
-        t.addRow({ "Навыков", std::to_string(dev->getSkillsCount()) }); // <--- Перенесли сюда
+        t.addRow({ "Навыков", std::to_string(dev->getSkillsCount()) });
     }
     else if (auto mgr = dynamic_cast<Manager*>(e)) {
         t.addRow({ "Подчинённых", std::to_string(mgr->getSubordinatesCount()) });
@@ -386,15 +392,17 @@ inline void hireCandidate(Repository<Employee>& employees, Repository<Candidate>
     Date today = readHireDate("Дата найма", c->getBirthDay());
     Employee* newEmp = nullptr;
 
+    int newId = employees.getNextAvailableId();
+
     if (role == 1) {
         int grade = readInt("Уровень (0-юниор, 1-мидл, 2-сеньор, 3-лид): ", GRADE_JUNIOR, GRADE_LEAD);
-        newEmp = EmployeeFactory::createDeveloper(c->getFullName(), c->getBirthDay(), c->getContacts(), today, grade);
+        newEmp = EmployeeFactory::createDeveloper(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today, grade);
     }
     else if (role == 2) {
-        newEmp = EmployeeFactory::createManager(c->getFullName(), c->getBirthDay(), c->getContacts(), today);
+        newEmp = EmployeeFactory::createManager(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today);
     }
     else {
-        newEmp = EmployeeFactory::createHR(c->getFullName(), c->getBirthDay(), c->getContacts(), today);
+        newEmp = EmployeeFactory::createHR(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today);
     }
 
     if (c->getDesiredPosition() != nullptr) {

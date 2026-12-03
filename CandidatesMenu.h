@@ -54,6 +54,9 @@ inline void candPrintDetails(Candidate* c) {
     Table t({ "Параметр", "Значение" });
     t.addRow({ "ID", std::to_string(c->getId()) });
     t.addRow({ "ФИО", c->getFullName() });
+    t.addRow({ "Дата рождения", formatDate(c->getBirthDay()) });
+    t.addRow({ "Телефон", c->getContacts().phone });
+    t.addRow({ "Email", c->getContacts().email });
 
     std::string statusStr = (c->getStatus() == CAND_NEW) ? "Новый" :
         (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" :
@@ -79,8 +82,8 @@ inline void printCandidatesMenu() {
         << "  0. Назад\n"
         << "-----------------\n";
 }
-// Создать кандидата
-inline Candidate* createCandidateInteractive() {
+// Создание кандидата
+inline Candidate* createCandidateInteractive(Repository<Candidate>& candidates) {
     std::cout << "\n--- Создание кандидата ---\n";
 
     std::string name;
@@ -104,12 +107,13 @@ inline Candidate* createCandidateInteractive() {
         "Статус (0-новый, 1-собеседование, 2-оффер, 3-отказ): ",
         CAND_NEW, CAND_REJECTED);
 
-    Candidate* c = EmployeeFactory::createCandidate(name, birth, contacts);
+    int newId = candidates.getNextAvailableId();
+    Candidate* c = EmployeeFactory::createCandidate(newId, name, birth, contacts);
     c->setResume(resume);
     c->setStatus(status);
     return c;
 }
-// Редактировать кандидата
+// Редактирование кандидата
 inline void editCandidate(Candidate* c, Repository<Position>& positions) {
     bool running = true;
     while (running) {
@@ -153,7 +157,7 @@ inline void editCandidate(Candidate* c, Repository<Position>& positions) {
         }
     }
 }
-// Удалить кандидата
+// Удаление кандидата
 inline void deleteCandidate(Repository<Candidate>& candidates) {
     int id = readInt("Введите id кандидата для удаления (0-отмена): ");
     if (id == 0) return;
@@ -226,7 +230,7 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
         switch (choice) {
         case 1: {
             try {
-                Candidate* c = createCandidateInteractive();
+                Candidate* c = createCandidateInteractive(candidates);
                 std::cout << "\nСоздан:\n  " << *c;
                 candidates.add(c);
                 std::cout << "  Кандидат добавлен в систему.\n";

@@ -15,6 +15,7 @@ namespace kyrsach {
         friend class Storage; // ← доступ к nextPersonnelNumber
 
         static Developer* createDeveloper(
+            int id,
             const std::string& fullName,
             const Date& birthDay,
             const ContactInfo& contacts,
@@ -22,45 +23,48 @@ namespace kyrsach {
             int grade)
         {
             return new Developer(
-                Employee::generateId(),
+                id,
                 fullName, birthDay, contacts,
                 nextPersonnelNumber++,
                 hireDate, grade);
         }
 
         static Manager* createManager(
+            int id,
             const std::string& fullName,
             const Date& birthDay,
             const ContactInfo& contacts,
             const Date& hireDate)
         {
             return new Manager(
-                Employee::generateId(),
+                id,
                 fullName, birthDay, contacts,
                 nextPersonnelNumber++,
                 hireDate);
         }
 
         static HRSpecialist* createHR(
+            int id,
             const std::string& fullName,
             const Date& birthDay,
             const ContactInfo& contacts,
             const Date& hireDate)
         {
             return new HRSpecialist(
-                Employee::generateId(),
+                id,
                 fullName, birthDay, contacts,
                 nextPersonnelNumber++,
                 hireDate);
         }
 
         static Candidate* createCandidate(
+            int id,
             const std::string& fullName,
             const Date& birthDay,
             const ContactInfo& contacts)
         {
             return new Candidate(
-                Candidate::generateId(),
+                id,
                 fullName, birthDay, contacts);
         }
     };

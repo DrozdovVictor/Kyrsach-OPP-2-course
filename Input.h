@@ -208,4 +208,10 @@ namespace kyrsach {
         }
         return s;
     }
+
+    inline std::string formatDate(const Date& d) {
+        std::string day = (d.day < 10 ? "0" : "") + std::to_string(d.day);
+        std::string mon = (d.month < 10 ? "0" : "") + std::to_string(d.month);
+        return day + "." + mon + "." + std::to_string(d.year);
+    }
 }

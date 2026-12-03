@@ -36,6 +36,23 @@ namespace kyrsach {
             throw NotFoundException("Объект с id=" + std::to_string(id) + " не найден");
         }
 
+        // Проверяет, существует ли объект с таким ID
+        bool containsId(int id) const {
+            for (const auto& item : items) { // <--- Итерируемся по unique_ptr
+                if (item->getId() == id) return true;
+            }
+            return false;
+        }
+
+        // Возвращает минимальный свободный ID (начиная с 1)
+        int getNextAvailableId() const {
+            int id = 1;
+            while (containsId(id)) {
+                ++id;
+            }
+            return id;
+        }
+
         // Шаблонный метод: поиск по предикату
         template<typename Predicate>
         T* findFirst(Predicate pred) const {
