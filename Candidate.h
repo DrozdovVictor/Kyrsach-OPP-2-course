@@ -3,7 +3,7 @@
 #include<string>
 
 #include"Person.h"
-#include"Emploee.h"
+#include"Employee.h"
 
 namespace kyrsach {
 

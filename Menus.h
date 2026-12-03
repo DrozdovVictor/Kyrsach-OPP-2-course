@@ -4,3 +4,4 @@
 #include"CandidatesMenu.h"
 #include"PositionsMenu.h"
 #include"ReportsMenu.h"
+#include"RolesMenus.h"

@@ -33,7 +33,6 @@ namespace kyrsach {
                 out << p->getTitle() << "|" << p->getGrade() << "\n";
             }
         }
-
         static void saveEmployees(const std::string& filename,
             const Repository<Employee>& employees,
             const Repository<Position>& positions) {
@@ -85,7 +84,6 @@ namespace kyrsach {
                     << e->getStatus() << "|" << posIdx << "|" << extra << "\n";
             }
         }
-
         static void saveCandidates(const std::string& filename,
             const Repository<Candidate>& candidates,
             const Repository<Position>& positions) {
@@ -109,6 +107,16 @@ namespace kyrsach {
                     << bd.day << "|" << bd.month << "|" << bd.year << "|"
                     << ci.phone << "|" << ci.email << "|"
                     << c->getResume() << "|" << c->getStatus() << "|" << posIdx << "\n";
+            }
+        }
+        // СОХРАНЕНИЕ ПОЛЬЗОВАТЕЛЕЙ
+        static void saveUsers(const std::string& filename, const Repository<User>& users) {
+            std::ofstream out(filename);
+            if (!out) throw std::runtime_error("Не удалось открыть файл на запись: " + filename);
+            out << "# id|login|password|role|personId\n";
+            for (User* u : users.getAll()) {
+                out << u->getId() << "|" << u->getLogin() << "|" << u->getPassword() << "|"
+                    << u->getRole() << "|" << u->getPersonId() << "\n";
             }
         }
 
@@ -251,29 +259,54 @@ namespace kyrsach {
 
             Candidate::nextId = maxId + 1;
         }
+        // ЗАГРУЗКА ПОЛЬЗОВАТЕЛЕЙ
+        static void loadUsers(const std::string& filename, Repository<User>& users) {
+            std::ifstream in(filename);
+            if (!in) return;
+
+            std::string line;
+            while (std::getline(in, line)) {
+                if (line.empty() || line[0] == '#') continue;
+                auto parts = split(line, '|');
+                if (parts.size() < 5) continue;
+
+                int id = std::stoi(parts[0]);
+                std::string login = parts[1];
+                std::string pass = parts[2];
+                int role = std::stoi(parts[3]);
+                int pid = std::stoi(parts[4]);
+
+                users.add(new User(id, login, pass, role, pid));
+            }
+        }
 
         // Обёртки (Вызов всех файлов сразу)
         static void saveAll(const std::string& prefix,
             const Repository<Position>& positions,
             const Repository<Employee>& employees,
-            const Repository<Candidate>& candidates) {
+            const Repository<Candidate>& candidates,
+            const Repository<User>& users) {
             savePositions(prefix + "positions.txt", positions);
             saveEmployees(prefix + "employees.txt", employees, positions);
             saveCandidates(prefix + "candidates.txt", candidates, positions);
+            saveUsers(prefix + "users.txt", users);
         }
 
         static void loadAll(const std::string& prefix,
             Repository<Position>& positions,
             Repository<Employee>& employees,
-            Repository<Candidate>& candidates) {
+            Repository<Candidate>& candidates,
+            Repository<User>& users) {
             // Очищаем всё перед загрузкой. Порядок важен (как при удалении).
             candidates.clear();
             employees.clear();
             positions.clear();
+            users.clear();
 
             loadPositions(prefix + "positions.txt", positions);
             loadEmployees(prefix + "employees.txt", employees, positions);
             loadCandidates(prefix + "candidates.txt", candidates, positions);
+            loadUsers(prefix + "users.txt", users);
         }
     };
 }

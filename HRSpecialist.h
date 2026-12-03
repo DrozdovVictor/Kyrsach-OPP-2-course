@@ -2,7 +2,7 @@
 #include<iostream>
 #include<string>
 
-#include"Emploee.h"
+#include"Employee.h"
 
 namespace kyrsach {
 

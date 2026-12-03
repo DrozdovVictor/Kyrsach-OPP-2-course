@@ -1,0 +1,4 @@
+# id|login|password|role|personId
+1|admin|admin|0|-1
+2|hr_test|123|1|-1
+3|mgr_test|123|2|-1

@@ -136,7 +136,7 @@
     <ClInclude Include="Candidate.h" />
     <ClInclude Include="Classes.h" />
     <ClInclude Include="Developer.h" />
-    <ClInclude Include="Emploee.h" />
+    <ClInclude Include="Employee.h" />
     <ClInclude Include="EmployeeFactory.h" />
     <ClInclude Include="Exceptions.h" />
     <ClInclude Include="HRSpecialist.h" />
@@ -147,7 +147,9 @@
     <ClInclude Include="Person.h" />
     <ClInclude Include="ReportsMenu.h" />
     <ClInclude Include="Repository.h" />
+    <ClInclude Include="RolesMenus.h" />
     <ClInclude Include="Storage.h" />
+    <ClInclude Include="User.h" />
     <ClInclude Include="Utilities.h" />
     <ClInclude Include="Table.h" />
   </ItemGroup>
