@@ -43,25 +43,31 @@ namespace kyrsach {
             for (Employee* e : employees.getAll()) {
                 std::string type, extra;
 
+                // Собираем строку навыков (для всех)
+                std::string skillsStr;
+                const auto& skills = e->getSkills();
+                for (size_t i = 0; i < skills.size(); ++i) {
+                    skillsStr += skills[i].name + ":" + std::to_string(skills[i].level);
+                    if (i + 1 < skills.size()) skillsStr += ";";
+                }
+
+                // Формируем extra в зависимости от типа
                 if (auto d = dynamic_cast<Developer*>(e)) {
                     type = "D";
-                    extra = std::to_string(d->getGrade()) + ",";
-                    const auto& skills = d->getSkills();
-                    for (size_t i = 0; i < skills.size(); ++i) {
-                        extra += skills[i].name + ":" + std::to_string(skills[i].level);
-                        if (i + 1 < skills.size()) extra += ";";
-                    }
+                    extra = std::to_string(d->getGrade()) + "," + skillsStr;
                 }
                 else if (auto m = dynamic_cast<Manager*>(e)) {
                     type = "M";
                     const auto& subs = m->getSubordinates();
+                    std::string subsStr;
                     for (size_t i = 0; i < subs.size(); ++i) {
-                        extra += std::to_string(subs[i]->getId()) + (i + 1 < subs.size() ? "," : "");
+                        subsStr += std::to_string(subs[i]->getId()) + (i + 1 < subs.size() ? "," : "");
                     }
+                    extra = subsStr + "|" + skillsStr; // Сначала подчиненные, потом |, потом навыки
                 }
                 else if (auto h = dynamic_cast<HRSpecialist*>(e)) {
                     type = "H";
-                    extra = "";
+                    extra = skillsStr;
                 }
 
                 int posIdx = -1;
@@ -140,11 +146,11 @@ namespace kyrsach {
             if (!in) return;
 
             std::string line;
-            std::vector<std::pair<int, std::string>> tempSubs; // Для второго прохода (ID менеджера, строка с ID подчиненных)
+            std::vector<std::pair<int, std::string>> tempSubs; // Для второго прохода
             int maxId = 0;
             int maxPersonnel = 100;
 
-            // ПЕРВЫЙ ПРОХОД: создаем всех сотрудников
+            // ПЕРВЫЙ ПРОХОД
             while (std::getline(in, line)) {
                 if (line.empty() || line[0] == '#') continue;
                 auto parts = split(line, '|');
@@ -184,11 +190,37 @@ namespace kyrsach {
                 }
                 else if (type == "M") {
                     auto mgr = new Manager(id, name, bd, ci, pn, hd);
-                    if (!extra.empty()) tempSubs.push_back({ id, extra });
+                    auto ext = split(extra, '|');
+
+                    // Подчиненные
+                    if (ext.size() > 0 && !ext[0].empty()) {
+                        tempSubs.push_back({ id, ext[0] });
+                    }
+                    // Навыки
+                    if (ext.size() > 1 && !ext[1].empty()) {
+                        auto skillsStr = split(ext[1], ';');
+                        for (const auto& sStr : skillsStr) {
+                            auto sParts = split(sStr, ':');
+                            if (sParts.size() == 2) {
+                                mgr->addSkill(Skill{ sParts[0], std::stoi(sParts[1]) });
+                            }
+                        }
+                    }
                     emp = mgr;
                 }
                 else if (type == "H") {
-                    emp = new HRSpecialist(id, name, bd, ci, pn, hd);
+                    auto hr = new HRSpecialist(id, name, bd, ci, pn, hd);
+                    // Навыки (в extra просто строка навыков, без доп разделителей)
+                    if (!extra.empty()) {
+                        auto skillsStr = split(extra, ';');
+                        for (const auto& sStr : skillsStr) {
+                            auto sParts = split(sStr, ':');
+                            if (sParts.size() == 2) {
+                                hr->addSkill(Skill{ sParts[0], std::stoi(sParts[1]) });
+                            }
+                        }
+                    }
+                    emp = hr;
                 }
 
                 if (emp) {
@@ -200,7 +232,7 @@ namespace kyrsach {
                 }
             }
 
-            // ВТОРОЙ ПРОХОД: связываем менеджеров с подчиненными
+            // ВТОРОЙ ПРОХОД (связывание)
             for (const auto& pair : tempSubs) {
                 try {
                     Employee* mEmp = employees.findById(pair.first);
@@ -214,10 +246,10 @@ namespace kyrsach {
                             Employee* sub = employees.findById(std::stoi(sidStr));
                             mgr->addSubordinate(sub);
                         }
-                        catch (...) { /* Игнорируем битые ссылки */ }
+                        catch (...) {}
                     }
                 }
-                catch (...) { /* Игнорируем битые ссылки */ }
+                catch (...) {}
             }
 
             Employee::nextId = maxId + 1;

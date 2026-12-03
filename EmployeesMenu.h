@@ -197,15 +197,9 @@ inline void assignPosition(Employee* e, Repository<Position>& positions) {
     std::cout << "Должность назначена.\n";
 }
 
-// Developer: навыки
+// Навыки
 inline void showSkills(Employee* e) {
-    Developer* d = dynamic_cast<Developer*>(e);
-    if (d == nullptr) {
-        std::cout << "Навыки могут быть только у разработчика.\n";
-        return;
-    }
-
-    const auto& skills = d->getSkills();
+    const auto& skills = e->getSkills();
     if (skills.empty()) {
         std::cout << "  У сотрудника пока нет навыков.\n";
         return;
@@ -218,12 +212,6 @@ inline void showSkills(Employee* e) {
     t.print();
 }
 inline void addSkill(Employee* e) {
-    Developer* d = dynamic_cast<Developer*>(e);
-    if (d == nullptr) {
-        std::cout << "Навыки могут быть только у разработчика.\n";
-        return;
-    }
-
     std::string name;
     do {
         name = readLine("Название навыка (0 - отмена): ");
@@ -233,18 +221,15 @@ inline void addSkill(Employee* e) {
 
     int level = readInt("Уровень (1-5): ", 1, 5);
     try {
-        d->addSkill(Skill{ name, level });
-        std::cout << "Навык добавлен (всего навыков: " << d->getSkillsCount() << ").\n";
+        e->addSkill(Skill{ name, level });
+        std::cout << "Навык добавлен (всего навыков: " << e->getSkillsCount() << ").\n";
     }
     catch (const ValidationException& ex) {
         std::cout << "Ошибка: " << ex.what() << "\n";
     }
 }
 inline void editSkill(Employee* e) {
-    Developer* d = dynamic_cast<Developer*>(e);
-    if (!d) return;
-
-    auto& skills = const_cast<std::vector<Skill>&>(d->getSkills());
+    auto& skills = const_cast<std::vector<Skill>&>(e->getSkills());
     if (skills.empty()) {
         std::cout << "Нет навыков для редактирования.\n";
         return;
@@ -270,10 +255,7 @@ inline void editSkill(Employee* e) {
     std::cout << "Навык успешно обновлён.\n";
 }
 inline void deleteSkill(Employee* e) {
-    Developer* d = dynamic_cast<Developer*>(e);
-    if (!d) return;
-
-    auto& skills = const_cast<std::vector<Skill>&>(d->getSkills());
+    auto& skills = const_cast<std::vector<Skill>&>(e->getSkills());
     if (skills.empty()) {
         std::cout << "Нет навыков для удаления.\n";
         return;
@@ -286,10 +268,7 @@ inline void deleteSkill(Employee* e) {
     std::cout << "Навык удалён.\n";
 }
 inline void sortSkills(Employee* e) {
-    Developer* d = dynamic_cast<Developer*>(e);
-    if (!d) return;
-
-    auto skills = d->getSkills();
+    auto skills = e->getSkills();
     if (skills.empty()) {
         std::cout << "  У сотрудника пока нет навыков.\n";
         return;

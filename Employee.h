@@ -24,6 +24,11 @@ namespace kyrsach {
     const int STATUS_VACATION = 1;   // в отпуске
     const int STATUS_FIRED = 2;   // уволен
 
+    struct Skill {
+        std::string name;
+        int level = 1;  // 1..5
+    };
+
     class Position {
         std::string title;
         int grade = GRADE_JUNIOR;
@@ -55,6 +60,7 @@ namespace kyrsach {
         Date hireDate;
         int status = 0;
 
+        std::vector<Skill> skills;
         Position* position = nullptr;   // ассоциация, не владеет
 
         inline static int nextId = 1;
@@ -106,6 +112,18 @@ namespace kyrsach {
         }
         void setHireDate(const Date& date) { 
             hireDate = date; 
+        }
+
+        void addSkill(const Skill& s) {
+            if (s.level < 1 || s.level > 5)
+                throw ValidationException("Уровень навыка должен быть 1..5");
+            skills.push_back(s);
+        }
+        const std::vector<Skill>& getSkills() const {
+            return skills;
+        }
+        int getSkillsCount() const {
+            return static_cast<int>(skills.size());
         }
 
         static int generateId() {
