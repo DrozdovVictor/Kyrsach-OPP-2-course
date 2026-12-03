@@ -65,7 +65,7 @@ inline void candPrintDetails(Candidate* c) {
     t.addRow({ "Резюме", c->getResume() });
 
     Position* p = c->getDesiredPosition();
-    t.addRow({ "Желаемая должность", p ? p->getTitle() : "—" });
+    t.addRow({ "Желаемая должность", p ? p->getTitle() : "-" });
 
     std::cout << "\n--- Карточка кандидата ---\n";
     t.print();
@@ -79,7 +79,8 @@ inline void printCandidatesMenu() {
         << "  4. Показать всех\n"
         << "  5. Поиск\n"
         << "  6. Фильтр\n"
-        << "  7. Показать подробную информацию\n"
+        << "  7. Сортировка\n"
+        << "  8. Показать подробную информацию\n"
         << "  0. Назад\n"
         << "-----------------\n";
 }
@@ -276,6 +277,33 @@ inline void filterCandidatesMenu(Repository<Candidate>& candidates, Repository<P
     else std::cout << "Кандидатов по заданным критериям не найдено.\n";
 }
 
+// Сортировка кандидатов по статусу
+inline void sortCandidatesMenu(Repository<Candidate>& candidates) {
+    std::cout << "\n--- СОРТИРОВКА КАНДИДАТОВ ---\n"
+        << "  1. Статус по возрастанию (Новый -> Собеседование -> Оффер -> Отказ)\n"
+        << "  2. Статус по убыванию (Отказ -> Оффер -> Собеседование -> Новый)\n"
+        << "  0. Назад\n"
+        << "-----------------------------\n";
+    int choice = readInt("Выбор: ", 0, 2);
+    if (choice == 0) return;
+
+    std::vector<Candidate*> list = candidates.getAll();
+    std::sort(list.begin(), list.end(), [choice](Candidate* a, Candidate* b) {
+        if (choice == 1) return a->getStatus() < b->getStatus();
+        else return a->getStatus() > b->getStatus();
+        });
+
+    Table t({ "ID", "ФИО", "Желаемая должность", "Статус" });
+    for (Candidate* c : list) {
+        std::string st = (c->getStatus() == CAND_NEW) ? "Новый" :
+            (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" :
+            (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
+        Position* p = c->getDesiredPosition();
+        t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "—", st });
+    }
+    t.print();
+}
+
 inline void candidatesMenu(Repository<Candidate>& candidates,
     Repository<Position>& positions) {
     bool running = true;
@@ -327,6 +355,10 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
             break; 
         }
         case 7: {
+            sortCandidatesMenu(candidates); 
+            break;
+        }
+        case 8: {
             int id = readInt("Введите id кандидата (0-отмена): ");
             if (id == 0) return;
             try {

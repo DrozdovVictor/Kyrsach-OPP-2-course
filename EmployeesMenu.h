@@ -285,6 +285,43 @@ inline void deleteSkill(Employee* e) {
     skills.erase(skills.begin() + (idx - 1));
     std::cout << "Навык удалён.\n";
 }
+inline void sortSkills(Employee* e) {
+    Developer* d = dynamic_cast<Developer*>(e);
+    if (!d) return;
+
+    auto skills = d->getSkills();
+    if (skills.empty()) {
+        std::cout << "  У сотрудника пока нет навыков.\n";
+        return;
+    }
+
+    std::cout << "\n--- СОРТИРОВКА НАВЫКОВ ---\n"
+        << "  1. По возрастанию уровня\n"
+        << "  2. По убыванию уровня\n"
+        << "  0. Отмена\n"
+        << "--------------------------\n";
+    int choice = readInt("Выбор: ", 0, 2);
+
+    if (choice == 1) {
+        std::sort(skills.begin(), skills.end(), [](const Skill& a, const Skill& b) {
+            return a.level < b.level;
+            });
+    }
+    else if (choice == 2) {
+        std::sort(skills.begin(), skills.end(), [](const Skill& a, const Skill& b) {
+            return a.level > b.level;
+            });
+    }
+    else {
+        return;
+    }
+
+    Table t({ "#", "Навык", "Уровень" });
+    for (int i = 0; i < (int)skills.size(); ++i) {
+        t.addRow({ std::to_string(i + 1), skills[i].name, std::to_string(skills[i].level) });
+    }
+    t.print();
+}
 
 // Manager: добавить подчинённого
 inline void showSubordinates(Employee* e) {
@@ -438,7 +475,7 @@ inline void employeeOperationsMenu(Repository<Employee>& employees,
         std::cout << "\n--- СПЕЦИФИЧНЫЕ ОПЕРАЦИИ ---\n";
 
         int next = 1;
-        int optAddSkill = -1, optEditSkill = -1, optDelSkill = -1, optShowSkill = -1;
+        int optAddSkill = -1, optEditSkill = -1, optDelSkill = -1, optShowSkill = -1, optSortSkill = -1;
         int optAddSub = -1, optShowSub = -1, optDelSub = -1;
         int optHire = -1;
 
@@ -447,11 +484,12 @@ inline void employeeOperationsMenu(Repository<Employee>& employees,
             std::cout << "  " << next << ". Редактировать навык\n"; optEditSkill = next++;
             std::cout << "  " << next << ". Удалить навык\n"; optDelSkill = next++;
             std::cout << "  " << next << ". Показать навыки\n"; optShowSkill = next++;
+            std::cout << "  " << next << ". Сортировка навыков\n"; optSortSkill = next++;
         }
         if (mgr) {
             std::cout << "  " << next << ". Добавить подчинённого\n"; optAddSub = next++;
-            std::cout << "  " << next << ". Показать подчинённых\n"; optShowSub = next++;
             std::cout << "  " << next << ". Удалить подчинённого\n"; optDelSub = next++;
+            std::cout << "  " << next << ". Показать подчинённых\n"; optShowSub = next++;
         }
         if (hr) {
             std::cout << "  " << next << ". Нанять кандидата\n"; optHire = next++;
@@ -464,6 +502,7 @@ inline void employeeOperationsMenu(Repository<Employee>& employees,
         else if (choice == optEditSkill) editSkill(e);
         else if (choice == optDelSkill) deleteSkill(e);
         else if (choice == optShowSkill) showSkills(e);
+        else if (choice == optSortSkill) sortSkills(e);
         else if (choice == optAddSub) addSubordinate(e, employees);
         else if (choice == optShowSub) showSubordinates(e);
         else if (choice == optDelSub) removeSubordinate(e);
@@ -643,6 +682,57 @@ inline void filterEmployeesMenu(Repository<Employee>& employees) {
     else std::cout << "Сотрудников по заданным критериям не найдено.\n";
 }
 
+// Сортировка сотрудников по статусу
+// Разработчиков по грейду
+inline void sortEmployeesMenu(Repository<Employee>& employees) {
+    std::cout << "\n--- СОРТИРОВКА СОТРУДНИКОВ ---\n"
+        << "  1. Статус по возрастанию (Работает -> Отпуск -> Уволен)\n"
+        << "  2. Статус по убыванию (Уволен -> Отпуск -> Работает)\n"
+        << "  3. Грейд по возрастанию (Junior -> Middle -> Senior -> Lead)\n"
+        << "  4. Грейд по убыванию (Lead -> Senior -> Middle -> Junior)\n"
+        << "  0. Назад\n"
+        << "------------------------------\n";
+
+    int choice = readInt("Выбор: ", 0, 4);
+    if (choice == 0) return;
+
+    std::vector<Employee*> list = employees.getAll();
+
+    if (choice == 1 || choice == 2) {
+        std::sort(list.begin(), list.end(), [choice](Employee* a, Employee* b) {
+            if (choice == 1) return a->getStatus() < b->getStatus();
+            else return a->getStatus() > b->getStatus();
+            });
+    }
+    else if (choice == 3 || choice == 4) {
+        std::sort(list.begin(), list.end(), [choice](Employee* a, Employee* b) {
+            // Лямбда-функция для получения грейда (если не разработчик, возвращаем -1)
+            auto getGrade = [](Employee* e) {
+                if (auto d = dynamic_cast<Developer*>(e)) return d->getGrade();
+                return -1;
+                };
+
+            if (choice == 3) return getGrade(a) < getGrade(b);
+            else return getGrade(a) > getGrade(b);
+            });
+    }
+
+    // Добавляем столбец "Грейд" в таблицу для наглядности
+    Table t({ "ID", "ФИО", "Роль", "Грейд", "Статус" });
+    for (Employee* e : list) {
+        std::string st = (e->getStatus() == STATUS_ACTIVE) ? "Работает" :
+            (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
+
+        std::string gradeStr = "—";
+        if (auto d = dynamic_cast<Developer*>(e)) {
+            gradeStr = gradeToStr(d->getGrade()); // Используем функцию, которую делали ранее
+        }
+
+        t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole(), gradeStr, st });
+    }
+    t.print();
+}
+
 inline void printEmployeesMenu() {
     std::cout << "\n--- СОТРУДНИКИ ---\n"
         << "  1. Создать\n"
@@ -651,8 +741,9 @@ inline void printEmployeesMenu() {
         << "  4. Показать всех\n"
         << "  5. Поиск\n"
         << "  6. Фильтр\n"
-        << "  7. Специфичные операции\n"
-        << "  8. Показать подробную информацию\n"
+        << "  7. Сортировка\n"
+        << "  8. Специфичные операции\n"
+        << "  9. Показать подробную информацию\n"
         << "  0. Назад\n"
         << "------------------\n";
 }
@@ -661,7 +752,7 @@ inline void employeesMenu(Repository<Employee>& employees,
     bool running = true;
     while (running) {
         printEmployeesMenu();
-        int choice = readInt("Выбор: ", 0, 8);
+        int choice = readInt("Выбор: ", 0, 9);
 
         switch (choice) {
         case 1: {
@@ -699,10 +790,14 @@ inline void employeesMenu(Repository<Employee>& employees,
             break; 
         }
         case 7: {
-            employeeOperationsMenu(employees, positions, candidates);
+            sortEmployeesMenu(employees); 
             break;
         }
         case 8: {
+            employeeOperationsMenu(employees, positions, candidates);
+            break;
+        }
+        case 9: {
             int id = readInt("Введите id сотрудника (0-отмена): ");
             if (id == 0) return;
             try {
