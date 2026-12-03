@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include <algorithm>  // Для сортировки
+
 namespace kyrsach {
 
     // Вспомогательная функция: считает количество символов в UTF-8,
@@ -75,8 +77,15 @@ namespace kyrsach {
             std::cout << "  (пусто)\n";
             return;
         }
+
+        // Получаем список и сортируем его по ID
+        std::vector<Employee*> list = employees.getAll();
+        std::sort(list.begin(), list.end(), [](Employee* a, Employee* b) {
+            return a->getId() < b->getId();
+            });
+
         Table t({ "ID", "ФИО", "Роль", "Должность", "Статус" });
-        for (Employee* e : employees.getAll()) {
+        for (Employee* e : list) {
             std::string statusStr = (e->getStatus() == STATUS_ACTIVE) ? "Работает" :
                 (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
 
@@ -98,8 +107,15 @@ namespace kyrsach {
             std::cout << "  (пусто)\n";
             return;
         }
+
+        // Получаем список и сортируем его по ID
+        std::vector<Candidate*> list = candidates.getAll();
+        std::sort(list.begin(), list.end(), [](Candidate* a, Candidate* b) {
+            return a->getId() < b->getId();
+            });
+
         Table t({ "ID", "ФИО", "Статус", "Желаемая должность" });
-        for (Candidate* c : candidates.getAll()) {
+        for (Candidate* c : list) {
             std::string statusStr = (c->getStatus() == CAND_NEW) ? "Новый" :
                 (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" :
                 (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";

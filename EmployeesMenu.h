@@ -593,6 +593,56 @@ inline void searchEmployeeMenu(Repository<Employee>& employees) {
     }
 }
 
+// Фильтр сотрудников (по статусу и/или по роли)
+inline void filterEmployeesMenu(Repository<Employee>& employees) {
+    std::cout << "\n--- ФИЛЬТР СОТРУДНИКОВ ---\n"
+        << "  1. По роли\n"
+        << "  2. По статусу\n"
+        << "  3. По роли и статусу\n"
+        << "  0. Назад\n"
+        << "--------------------------\n";
+    int choice = readInt("Выбор: ", 0, 3);
+    if (choice == 0) return;
+
+    int roleFilter = -1; // -1 значит "любой"
+    int statusFilter = -1;
+
+    if (choice == 1 || choice == 3) {
+        std::cout << "Выберите роль: 1-Разработчик, 2-Менеджер, 3-HR-специалист\n";
+        roleFilter = readInt("Роль: ", 1, 3);
+    }
+    if (choice == 2 || choice == 3) {
+        std::cout << "Выберите статус: 0-Работает, 1-Отпуск, 2-Уволен\n";
+        statusFilter = readInt("Статус: ", 0, 2);
+    }
+
+    std::vector<Employee*> list = employees.getAll();
+    std::sort(list.begin(), list.end(), [](Employee* a, Employee* b) { return a->getId() < b->getId(); });
+
+    Table t({ "ID", "ФИО", "Роль", "Должность", "Статус" });
+    int found = 0;
+
+    for (Employee* e : list) {
+        bool matchRole = (roleFilter == -1);
+        if (!matchRole) {
+            if (roleFilter == 1 && dynamic_cast<Developer*>(e)) matchRole = true;
+            else if (roleFilter == 2 && dynamic_cast<Manager*>(e)) matchRole = true;
+            else if (roleFilter == 3 && dynamic_cast<HRSpecialist*>(e)) matchRole = true;
+        }
+
+        bool matchStatus = (statusFilter == -1) || (e->getStatus() == statusFilter);
+
+        if (matchRole && matchStatus) {
+            std::string st = (e->getStatus() == STATUS_ACTIVE) ? "Работает" : (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
+            Position* p = e->getPosition();
+            t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole(), p ? p->getTitle() : "—", st });
+            found++;
+        }
+    }
+    if (found > 0) t.print();
+    else std::cout << "Сотрудников по заданным критериям не найдено.\n";
+}
+
 inline void printEmployeesMenu() {
     std::cout << "\n--- СОТРУДНИКИ ---\n"
         << "  1. Создать\n"
@@ -600,8 +650,9 @@ inline void printEmployeesMenu() {
         << "  3. Удалить\n"
         << "  4. Показать всех\n"
         << "  5. Поиск\n"
-        << "  6. Специфичные операции\n"
-        << "  7. Показать подробную информацию\n"
+        << "  6. Фильтр\n"
+        << "  7. Специфичные операции\n"
+        << "  8. Показать подробную информацию\n"
         << "  0. Назад\n"
         << "------------------\n";
 }
@@ -610,7 +661,7 @@ inline void employeesMenu(Repository<Employee>& employees,
     bool running = true;
     while (running) {
         printEmployeesMenu();
-        int choice = readInt("Выбор: ", 0, 7);
+        int choice = readInt("Выбор: ", 0, 8);
 
         switch (choice) {
         case 1: {
@@ -643,11 +694,15 @@ inline void employeesMenu(Repository<Employee>& employees,
             searchEmployeeMenu(employees);
             break;
         }
-        case 6: {
+        case 6: { 
+            filterEmployeesMenu(employees); 
+            break; 
+        }
+        case 7: {
             employeeOperationsMenu(employees, positions, candidates);
             break;
         }
-        case 7: {
+        case 8: {
             int id = readInt("Введите id сотрудника (0-отмена): ");
             if (id == 0) return;
             try {

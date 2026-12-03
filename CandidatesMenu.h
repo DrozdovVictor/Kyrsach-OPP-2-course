@@ -78,7 +78,8 @@ inline void printCandidatesMenu() {
         << "  3. Удалить\n"
         << "  4. Показать всех\n"
         << "  5. Поиск\n"
-        << "  6. Показать подробную информацию\n"
+        << "  6. Фильтр\n"
+        << "  7. Показать подробную информацию\n"
         << "  0. Назад\n"
         << "-----------------\n";
 }
@@ -220,12 +221,67 @@ inline void searchCandidateMenu(Repository<Candidate>& candidates) {
     }
 }
 
+// Фильтр кандидата (по статусу и/или по желаемой должности)
+inline void filterCandidatesMenu(Repository<Candidate>& candidates, Repository<Position>& positions) {
+    std::cout << "\n--- ФИЛЬТР КАНДИДАТОВ ---\n"
+        << "  1. По статусу\n"
+        << "  2. По желаемой должности\n"
+        << "  3. По статусу и должности\n"
+        << "  0. Назад\n"
+        << "-------------------------\n";
+    int choice = readInt("Выбор: ", 0, 3);
+    if (choice == 0) return;
+
+    int statusFilter = -1;
+    Position* posFilter = nullptr;
+
+    if (choice == 1 || choice == 3) {
+        std::cout << "0-Новый, 1-Собеседование, 2-Оффер, 3-Отказ\n";
+        statusFilter = readInt("Статус: ", 0, 3);
+    }
+
+    if (choice == 2 || choice == 3) {
+        if (positions.empty()) {
+            std::cout << "В базе нет должностей.\n";
+            return;
+        }
+        auto posList = positions.getAll();
+        Table pt({ "#", "Название" });
+        for (int i = 0; i < (int)posList.size(); ++i) {
+            pt.addRow({ std::to_string(i + 1), posList[i]->getTitle() });
+        }
+        pt.print();
+        int pIdx = readInt("Выберите номер должности (0-любая): ", 0, posList.size());
+        if (pIdx > 0) posFilter = posList[pIdx - 1];
+    }
+
+    std::vector<Candidate*> list = candidates.getAll();
+    std::sort(list.begin(), list.end(), [](Candidate* a, Candidate* b) { return a->getId() < b->getId(); });
+
+    Table t({ "ID", "ФИО", "Желаемая должность", "Статус" });
+    int found = 0;
+
+    for (Candidate* c : list) {
+        bool matchStatus = (statusFilter == -1) || (c->getStatus() == statusFilter);
+        bool matchPos = (posFilter == nullptr) || (c->getDesiredPosition() == posFilter);
+
+        if (matchStatus && matchPos) {
+            std::string st = (c->getStatus() == CAND_NEW) ? "Новый" : (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" : (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
+            Position* p = c->getDesiredPosition();
+            t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "—", st });
+            found++;
+        }
+    }
+    if (found > 0) t.print();
+    else std::cout << "Кандидатов по заданным критериям не найдено.\n";
+}
+
 inline void candidatesMenu(Repository<Candidate>& candidates,
     Repository<Position>& positions) {
     bool running = true;
     while (running) {
         printCandidatesMenu();
-        int choice = readInt("Выбор: ", 0, 6);
+        int choice = readInt("Выбор: ", 0, 7);
 
         switch (choice) {
         case 1: {
@@ -266,7 +322,11 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
             searchCandidateMenu(candidates);
             break;
         }
-        case 6: {
+        case 6: { 
+            filterCandidatesMenu(candidates, positions); 
+            break; 
+        }
+        case 7: {
             int id = readInt("Введите id кандидата (0-отмена): ");
             if (id == 0) return;
             try {
