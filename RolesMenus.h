@@ -446,7 +446,6 @@ inline void menuEmployee(User* currentUser, Repository<Position>& positions,
 
     bool running = true;
     while (running) {
-        clearConsole();
         printMenuEmployee(me);
         int choice = readInt("Выбор: ", 0, 2);
 
