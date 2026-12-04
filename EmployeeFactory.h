@@ -34,13 +34,14 @@ namespace kyrsach {
             const std::string& fullName,
             const Date& birthDay,
             const ContactInfo& contacts,
-            const Date& hireDate)
+            const Date& hireDate,
+            int grade)
         {
             return new Manager(
                 id,
                 fullName, birthDay, contacts,
                 nextPersonnelNumber++,
-                hireDate);
+                hireDate, grade);
         }
 
         static HRSpecialist* createHR(
@@ -48,13 +49,14 @@ namespace kyrsach {
             const std::string& fullName,
             const Date& birthDay,
             const ContactInfo& contacts,
-            const Date& hireDate)
+            const Date& hireDate, 
+            int grade)
         {
             return new HRSpecialist(
                 id,
                 fullName, birthDay, contacts,
                 nextPersonnelNumber++,
-                hireDate);
+                hireDate, grade);
         }
 
         static Candidate* createCandidate(

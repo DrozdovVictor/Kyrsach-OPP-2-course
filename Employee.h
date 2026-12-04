@@ -60,6 +60,8 @@ namespace kyrsach {
         Date hireDate;
         int status = 0;
 
+        int grade = GRADE_JUNIOR;
+
         std::vector<Skill> skills;
         Position* position = nullptr;   // ассоциация, не владеет
 
@@ -69,13 +71,16 @@ namespace kyrsach {
     public:
         Employee(int id, const std::string& fullName,
             const Date& birthDay, const ContactInfo& contacts,
-            int personnelNumber, const Date& hireDate)
+            int personnelNumber, const Date& hireDate, int grade)
             : Person(id, fullName, birthDay, contacts),
             personnelNumber(personnelNumber),
             hireDate(hireDate),
             status(STATUS_ACTIVE),
-            position(nullptr)
-        {}
+            position(nullptr),
+            grade(grade) {
+            if (grade < GRADE_JUNIOR || grade > GRADE_LEAD)
+                throw ValidationException("Неверный грейд: " + std::to_string(grade));
+        }
 
         ~Employee() override = default;
 
@@ -124,6 +129,15 @@ namespace kyrsach {
         }
         int getSkillsCount() const {
             return static_cast<int>(skills.size());
+        }
+
+        int getGrade() const {
+            return grade;
+        }
+        void setGrade(int g) {
+            if (g < GRADE_JUNIOR || g > GRADE_LEAD)
+                throw ValidationException("Неверный грейд");
+            grade = g;
         }
 
         static int generateId() {

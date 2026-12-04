@@ -190,7 +190,7 @@ inline void searchCandidateMenu(Repository<Candidate>& candidates) {
                 Table t({ "ID", "ФИО", "Желаемая должность", "Статус" });
                 std::string st = (c->getStatus() == CAND_NEW) ? "Новый" : (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" : (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
                 Position* p = c->getDesiredPosition();
-                t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "—", st });
+                t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "-", st });
                 t.print();
             }
             catch (const NotFoundException&) {
@@ -269,7 +269,7 @@ inline void filterCandidatesMenu(Repository<Candidate>& candidates, Repository<P
         if (matchStatus && matchPos) {
             std::string st = (c->getStatus() == CAND_NEW) ? "Новый" : (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" : (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
             Position* p = c->getDesiredPosition();
-            t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "—", st });
+            t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "-", st });
             found++;
         }
     }
@@ -299,7 +299,7 @@ inline void sortCandidatesMenu(Repository<Candidate>& candidates) {
             (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" :
             (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
         Position* p = c->getDesiredPosition();
-        t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "—", st });
+        t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "-", st });
     }
     t.print();
 }
@@ -309,7 +309,7 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
     bool running = true;
     while (running) {
         printCandidatesMenu();
-        int choice = readInt("Выбор: ", 0, 7);
+        int choice = readInt("Выбор: ", 0, 8);
 
         switch (choice) {
         case 1: {

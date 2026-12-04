@@ -21,7 +21,7 @@ inline void createUserInteractive(User* currentUser, Repository<User>& users, Re
         << "  2. Менеджер\n"
         << "  3. Сотрудник (Разработчик/Дизайнер и т.д.)\n"
         << "  4. Кандидат (если у вас есть их ID)\n";
-    int roleChoice = readInt("Выбор (1-4): ", 1, 4);
+    int roleChoice = readInt("Выбор: ", 1, 4);
     int role = (roleChoice == 1) ? ROLE_HR : (roleChoice == 2) ? ROLE_MANAGER : ROLE_EMPLOYEE;
 
     int personId = -1;
@@ -140,37 +140,31 @@ inline void deleteUserInteractive(User* currentUser, Repository<User>& users) {
 inline void menuUserManagement(User* currentUser, Repository<User>& users, Repository<Employee>& employees) {
     bool running = true;
     while (running) {
-        std::cout << "\n=== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ ===\n";
+        std::cout << "\n=== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ ===\n"
+            << "  1. Показать всех пользователей\n"
+            << "  2. Создать пользователя\n"
+            << "  3. Редактировать пользователя\n"
+            << "  4. Удалить пользователя\n"
+            << "  0. Назад\n"
+            << "==================================\n";
+        int choice = readInt("Выбор: ", 0, 4);
 
-        // ТАБЛИЧНЫЙ ВЫВОД ПОЛЬЗОВАТЕЛЕЙ
-        if (users.empty()) {
-            std::cout << "  (список пуст)\n";
-        }
-        else {
+        switch (choice) {
+        case 1: {
+            if (users.empty()) { std::cout << "  (список пуст)\n"; break; }
             Table t({ "ID", "Логин", "Пароль", "Роль", "ID Сотрудника" });
             for (User* u : users.getAll()) {
                 t.addRow({
-                    std::to_string(u->getId()),
-                    u->getLogin(),
-                    u->getPassword(), // В реальной системе пароли скрывают, но для курсовой можно показать
-                    u->getRoleName(),
+                    std::to_string(u->getId()), u->getLogin(), u->getPassword(), u->getRoleName(),
                     (u->getPersonId() == -1 ? "-" : std::to_string(u->getPersonId()))
                     });
             }
             t.print();
+            break;
         }
-
-        std::cout << "  1. Создать пользователя\n"
-            << "  2. Редактировать пользователя\n"
-            << "  3. Удалить пользователя\n"
-            << "  0. Назад\n"
-            << "==================================\n";
-        int choice = readInt("Выбор: ", 0, 3);
-
-        switch (choice) {
-        case 1: createUserInteractive(currentUser, users, employees); break;
-        case 2: editUserInteractive(currentUser, users, employees); break;
-        case 3: deleteUserInteractive(currentUser, users); break;
+        case 2: createUserInteractive(currentUser, users, employees); break;
+        case 3: editUserInteractive(currentUser, users, employees); break;
+        case 4: deleteUserInteractive(currentUser, users); break;
         case 0: running = false; break;
         }
     }
@@ -365,13 +359,13 @@ inline void sortSubordinates(Manager* mgr) {
 inline void printMenuManager(Employee* me) {
     std::cout << "\n=== МЕНЮ МЕНЕДЖЕРА (" << me->getFullName() << ") ===\n"
         << "  1. Мой профиль\n"
-        << "  2. Показать подчинённых\n"
-        << "  3. Поиск подчинённых\n"
-        << "  4. Фильтр подчинённых\n"
-        << "  5. Сортировка подчинённых\n"
-        << "  6. Управление навыками подчинённого\n"
-        << "  7. Добавить подчинённого\n"
-        << "  8. Удалить подчинённого\n"
+        << "  2. Добавить подчинённого\n"
+        << "  3. Удалить подчинённого\n"
+        << "  4. Показать подчинённых\n"
+        << "  5. Поиск подчинённых\n"
+        << "  6. Фильтр подчинённых\n"
+        << "  7. Сортировка подчинённых\n"
+        << "  8. Управление навыками подчинённого\n"
         << "  0. Выход\n"
         << "====================================\n";
 }
@@ -394,6 +388,23 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
         switch (choice) {
         case 1: printEmployeeDetails(me); break;
         case 2: {
+            int id = readInt("Введите ID сотрудника, которого хотите сделать подчинённым: ");
+            try {
+                Employee* newSub = employees.findById(id);
+                if (newSub == me) { std::cout << "Нельзя быть подчинённым у себя.\n"; break; }
+                mgr->addSubordinate(newSub);
+                std::cout << "Сотрудник добавлен в подчинённые.\n";
+            }
+            catch (const NotFoundException& ex) { std::cout << "Ошибка: " << ex.what() << "\n"; }
+            break;
+        }
+        case 3: {
+            int id = readInt("Введите ID подчинённого для удаления: ");
+            mgr->removeSubordinate(id);
+            std::cout << "Подчинённый удалён (если он был в списке).\n";
+            break;
+        }
+        case 4: {
             const auto& subs = mgr->getSubordinates();
             if (subs.empty()) { std::cout << "У вас нет подчинённых.\n"; break; }
             Table t({ "ID", "ФИО", "Роль", "Навыков", "Статус" });
@@ -404,10 +415,10 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
             t.print();
             break;
         }
-        case 3: searchSubordinates(mgr); break;
-        case 4: filterSubordinates(mgr); break;
-        case 5: sortSubordinates(mgr); break;
-        case 6: {
+        case 5: searchSubordinates(mgr); break;
+        case 6: filterSubordinates(mgr); break;
+        case 7: sortSubordinates(mgr); break;
+        case 8: {
             if (mgr->getSubordinates().empty()) { std::cout << "Нет подчинённых.\n"; break; }
             int subId = readInt("Введите ID подчинённого: ");
             Employee* sub = nullptr;
@@ -432,23 +443,6 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
                 case 0: skillMenu = false; break;
                 }
             }
-            break;
-        }
-        case 7: {
-            int id = readInt("Введите ID сотрудника, которого хотите сделать подчинённым: ");
-            try {
-                Employee* newSub = employees.findById(id);
-                if (newSub == me) { std::cout << "Нельзя быть подчинённым у себя.\n"; break; }
-                mgr->addSubordinate(newSub);
-                std::cout << "Сотрудник добавлен в подчинённые.\n";
-            }
-            catch (const NotFoundException& ex) { std::cout << "Ошибка: " << ex.what() << "\n"; }
-            break;
-        }
-        case 8: {
-            int id = readInt("Введите ID подчинённого для удаления: ");
-            mgr->removeSubordinate(id);
-            std::cout << "Подчинённый удалён (если он был в списке).\n";
             break;
         }
         case 0: running = false; break;

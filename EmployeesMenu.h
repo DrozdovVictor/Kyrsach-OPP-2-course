@@ -57,10 +57,13 @@ inline Manager* createManagerInteractive(Repository<Employee>& employees) {
     Date birth = readDate("Дата рождения");
     ContactInfo contacts = readContactInfo("Контакты");
     Date hire = readHireDate("Дата найма", birth);
+    int grade = readInt(
+        "Грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид): ",
+        GRADE_JUNIOR, GRADE_LEAD);
 
     int newId = employees.getNextAvailableId();
     Manager* m = EmployeeFactory::createManager(
-        newId, name, birth, contacts, hire);
+        newId, name, birth, contacts, hire, grade);
     return m;
 }
 inline HRSpecialist* createHRInteractive(Repository<Employee>& employees) {
@@ -76,9 +79,12 @@ inline HRSpecialist* createHRInteractive(Repository<Employee>& employees) {
     Date birth = readDate("Дата рождения");
     ContactInfo contacts = readContactInfo("Контакты");
     Date hire = readHireDate("Дата найма", birth);
+    int grade = readInt(
+        "Грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид): ",
+        GRADE_JUNIOR, GRADE_LEAD);
 
     int newId = employees.getNextAvailableId();
-    return EmployeeFactory::createHR(newId, name, birth, contacts, hire);
+    return EmployeeFactory::createHR(newId, name, birth, contacts, hire, grade);
 }
 inline void createEmployeeMenu(Repository<Employee>& employees) {
     bool running = true;
@@ -150,10 +156,10 @@ inline void printEmployeeDetails(Employee* e) {
         (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
     t.addRow({ "Статус", statusStr });
     t.addRow({ "Обязанности", e->getDuties() });
+    t.addRow({ "Грейд", gradeToStr(e->getGrade()) });
 
     // Специфичные поля через dynamic_cast
     if (auto dev = dynamic_cast<Developer*>(e)) {
-        t.addRow({ "Грейд", gradeToStr(dev->getGrade()) });
         t.addRow({ "Навыков", std::to_string(dev->getSkillsCount()) });
     }
     else if (auto mgr = dynamic_cast<Manager*>(e)) {
@@ -193,7 +199,26 @@ inline void assignPosition(Employee* e, Repository<Position>& positions) {
     int idx = readInt("Выберите номер (0-отмена): ", 0, static_cast<int>(list.size()));
     if (idx == 0) return;
 
-    e->setPosition(list[idx - 1]);
+    Position* p = list[idx - 1];
+
+    // ПРОВЕРКА ГРЕЙДА
+    if (p->getGrade() > e->getGrade()) {
+        std::cout << "Внимание! Грейд должности (" << gradeToStr(p->getGrade())
+            << ") выше грейда сотрудника (" << gradeToStr(e->getGrade()) << ").\n"
+            << "1. Всё равно назначить\n2. Отмена\n";
+        int confirm = readInt("Выбор: ", 1, 2);
+        if (confirm == 2) return;
+    }
+
+    if (p->getGrade() < e->getGrade()) {
+        std::cout << "Внимание! Грейд должности (" << gradeToStr(p->getGrade())
+            << ") ниже грейда сотрудника (" << gradeToStr(e->getGrade()) << ").\n"
+            << "1. Всё равно назначить\n2. Отмена\n";
+        int confirm = readInt("Выбор: ", 1, 2);
+        if (confirm == 2) return;
+    }
+
+    e->setPosition(p);
     std::cout << "Должность назначена.\n";
 }
 
@@ -419,15 +444,13 @@ inline void hireCandidate(Repository<Employee>& employees, Repository<Candidate>
     if (id == 0) return;
 
     Candidate* c = nullptr;
-    try { 
-        c = candidates.findById(id); 
+    try {
+        c = candidates.findById(id);
     }
-    catch (const NotFoundException& ex) { 
-        std::cout << "Ошибка: " << ex.what() << "\n"; 
-        return; 
+    catch (const NotFoundException& ex) {
+        std::cout << "Ошибка: " << ex.what() << "\n";
+        return;
     }
-
-    // Убрали проверку на CAND_OFFERED, чтобы можно было нанять кандидата с оффером
 
     std::cout << "\nКем будет работать " << c->getFullName() << " в компании?\n"
         << "  1. Разработчик\n"
@@ -437,33 +460,51 @@ inline void hireCandidate(Repository<Employee>& employees, Repository<Candidate>
 
     Date today = readHireDate("Дата найма", c->getBirthDay());
     Employee* newEmp = nullptr;
-
     int newId = employees.getNextAvailableId();
 
-    if (role == 1) {
+    // 2. Создаем сотрудника в зависимости от роли
+    switch (role) {
+    case 1: {
         int grade = readInt("Уровень (0-юниор, 1-мидл, 2-сеньор, 3-лид): ", GRADE_JUNIOR, GRADE_LEAD);
         newEmp = EmployeeFactory::createDeveloper(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today, grade);
+        break;
     }
-    else if (role == 2) {
-        newEmp = EmployeeFactory::createManager(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today);
+    case 2: {
+        // По умолчанию ставим грейд джуниор, админ/HR потом поднимет
+        newEmp = EmployeeFactory::createManager(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today, GRADE_JUNIOR);
+        break;
     }
-    else {
-        newEmp = EmployeeFactory::createHR(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today);
+    case 3: {
+        newEmp = EmployeeFactory::createHR(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today, GRADE_JUNIOR);
+        break;
+    }
     }
 
+    // 3. Назначаем должность с проверкой грейда
     if (c->getDesiredPosition() != nullptr) {
-        newEmp->setPosition(c->getDesiredPosition());
+        Position* p = c->getDesiredPosition();
+        if (p->getGrade() > newEmp->getGrade()) {
+            std::cout << "Внимание! Грейд желаемой должности (" << gradeToStr(p->getGrade())
+                << ") выше грейда кандидата (" << gradeToStr(newEmp->getGrade()) << ").\n"
+                << "1. Всё равно назначить\n2. Оставить без должности\n";
+            int confirm = readInt("Выбор: ", 1, 2);
+            if (confirm == 1) {
+                newEmp->setPosition(p);
+            }
+        }
+        else {
+            newEmp->setPosition(p);
+        }
     }
 
     employees.add(newEmp);
-
-    // ЖЕЛЕЗНОЕ УДАЛЕНИЕ ИЗ КАНДИДАТОВ
-    candidates.removeById(id);
+    candidates.removeById(id); // Удаляем из кандидатов
 
     std::cout << "Кандидат успешно принят на работу как " << newEmp->getRole() << "!\n";
     std::cout << "Создан сотрудник #" << newEmp->getId() << " (удалён из кандидатов).\n";
 }
 
+// Специфические операции
 inline void employeeOperationsMenu(Repository<Employee>& employees,
     Repository<Position>& positions, Repository<Candidate>& candidates) {
     int id = readInt("Введите id сотрудника (0-отмена): ");
@@ -473,7 +514,7 @@ inline void employeeOperationsMenu(Repository<Employee>& employees,
     try { e = employees.findById(id); }
     catch (const NotFoundException& ex) { std::cout << "Ошибка: " << ex.what() << "\n"; return; }
 
-    std::cout << "\nВыбран сотрудник:\n  " << *e;
+    std::cout << "\nВыбран сотрудник:\n  " << *e << "\n";
 
     Developer* dev = dynamic_cast<Developer*>(e);
     Manager* mgr = dynamic_cast<Manager*>(e);
@@ -525,44 +566,52 @@ inline void editEmployee(Employee* e, Repository<Position>& positions) {
     bool running = true;
     while (running) {
         std::cout << "\n--- РЕДАКТИРОВАНИЕ ---\n"
-            << "  1. ФИО\n  2. Контакты\n  3. Статус\n"
-            << "  4. Должность\n";
-        if (dynamic_cast<Developer*>(e)) {
-            std::cout << "  5. Грейд\n";
-        }
-        std::cout << "  0. Назад\n----------------------\n";
+            << "  1. ФИО\n"
+            << "  2. Контакты\n"
+            << "  3. Статус\n"
+            << "  4. Должность\n"
+            << "  5. Грейд\n"
+            << "  0. Назад\n"
+            << "----------------------\n";
 
-        int max_opt = dynamic_cast<Developer*>(e) ? 5 : 4;
-        int choice = readInt("Выбор: ", 0, max_opt);
+        int choice = readInt("Выбор: ", 0, 5);
 
-        if (choice == 1) {
+        switch (choice) {
+        case 1: {
             std::string newName = readLine("Новое ФИО (0 - отмена): ");
-            if (newName == "0") continue;
+            if (newName == "0") break;
             if (newName.empty()) {
                 std::cout << "ФИО не может быть пустым.\n";
-                continue;
+                break;
             }
             e->setFullName(newName);
             std::cout << "ФИО успешно изменено.\n";
+            break;
         }
-        else if (choice == 2) {
+        case 2: {
             editContacts(e);
+            break;
         }
-        else if (choice == 3) {
+        case 3: {
             changeStatus(e);
+            break;
         }
-        else if (choice == 4) {
-            assignPosition(e, positions);
+        case 4: {
+            assignPosition(e, positions); // Проверка грейда будет внутри этой функции
+            break;
         }
-        else if (choice == 5 && dynamic_cast<Developer*>(e)) {
+        case 5: {
             int g = readInt("Новый грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид, -1-отмена): ", -1, GRADE_LEAD);
             if (g != -1) {
-                dynamic_cast<Developer*>(e)->setGrade(g);
+                e->setGrade(g); // Вызов метода базового класса
                 std::cout << "Грейд обновлён.\n";
             }
+            break;
         }
-        else if (choice == 0) {
+        case 0: {
             running = false;
+            break;
+        }
         }
     }
 }
@@ -773,7 +822,7 @@ inline void employeesMenu(Repository<Employee>& employees,
             if (id == 0) break;
             try {
                 Employee* e = employees.findById(id);
-                std::cout << "\nВыбран сотрудник:\n  " << *e;
+                std::cout << "\nВыбран сотрудник:\n  " << *e << "\n";
                 editEmployee(e, positions);
             }
             catch (const NotFoundException& ex) {

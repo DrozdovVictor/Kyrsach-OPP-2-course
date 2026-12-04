@@ -13,9 +13,9 @@ namespace kyrsach {
     public:
         Manager(int id, const std::string& fullName,
             const Date& birthDay, const ContactInfo& contacts,
-            int personnelNumber, const Date& hireDate)
+            int personnelNumber, const Date& hireDate, int grade)
             : Employee(id, fullName, birthDay, contacts,
-                personnelNumber, hireDate) {}
+                personnelNumber, hireDate, grade) {}
 
         void addSubordinate(Employee* e) {
             subordinates.push_back(e);

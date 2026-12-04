@@ -90,7 +90,7 @@ namespace kyrsach {
                 (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
 
             Position* p = e->getPosition();
-            std::string posStr = p ? p->getTitle() : "—"; // Если должности нет, ставим прочерк
+            std::string posStr = p ? p->getTitle() : "-"; // Если должности нет, ставим прочерк
 
             t.addRow({
                 std::to_string(e->getId()),
@@ -120,7 +120,7 @@ namespace kyrsach {
                 (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" :
                 (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
             Position* p = c->getDesiredPosition();
-            std::string pos = p ? p->getTitle() : "—";
+            std::string pos = p ? p->getTitle() : "-";
             t.addRow({
                 std::to_string(c->getId()),
                 c->getFullName(),
