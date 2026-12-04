@@ -49,6 +49,9 @@ namespace kyrsach {
         //    return roleType; 
         //}
 
+        void setTitle(const std::string& t) { title = t; }
+        void setGrade(int g) { grade = g; }
+
         bool operator==(const Position& other) const {
             return title == other.title && grade == other.grade;
         }

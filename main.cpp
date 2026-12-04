@@ -7,20 +7,6 @@
 
 using namespace kyrsach;
 
-// Прямые объявления подменю.
-void employeesMenu(Repository<Employee>& employees,
-    Repository<Position>& positions);
-
-void candidatesMenu(Repository<Candidate>& candidates,
-    Repository<Position>& positions);
-
-void positionsMenu(Repository<Position>& positions);
-
-void createEmployeeMenu(Repository<Employee>& employees);
-
-void menuEmployeeOperations(Repository<Employee>& employees,
-    Repository<Position>& positions);
-
 // TO DO
 // Логин в 1 регистре
 // Свой класс ошибок - есть
@@ -36,10 +22,7 @@ int main() {
     SetConsoleOutputCP(1251);
 
     // Создаем репозитории
-    // Порядок объявления важен:
-    // positions — первым → удалится последним.
-    // employees/candidates — позже → удалятся раньше.
-    // (Они держат невладеемые указатели на Position.)
+    // Порядок объявления важен
     Repository<Position> positions;
     Repository<Employee> employees;
     Repository<Candidate> candidates;
@@ -47,7 +30,7 @@ int main() {
 
     const std::string dataPrefix = "data_";
 
-    // Пробуем загрузить всё из файлов
+    // Загрузка всего из файлов
     try {
         Storage::loadAll(dataPrefix, positions, employees, candidates, users);
     }
@@ -65,9 +48,14 @@ int main() {
 
     // Авторизация
     User* currentUser = login(users);
-    if (currentUser == nullptr) return 0;
+    if (currentUser == nullptr) {
+        // Если не смог войти, сохраняем на всякий случай и выходим
+        try { Storage::saveAll(dataPrefix, positions, employees, candidates, users); }
+        catch (...) {}
+        return 0;
+    }
 
-    // РАСПРЕДЕЛЕНИЕ ПО РОЛЯМ
+    // Распределение по ролям
     if (currentUser->getRole() == ROLE_ADMIN) {
         menuAdmin(currentUser, positions, employees, candidates, users);
     }
@@ -80,6 +68,15 @@ int main() {
     else {
         // ROLE_EMPLOYEE и все остальные
         menuEmployee(currentUser, positions, employees, candidates, users);
+    }
+
+    // Сохранение при выходе
+    try {
+        Storage::saveAll(dataPrefix, positions, employees, candidates, users);
+        std::cout << "\n[Система] Данные автоматически сохранены.\n";
+    }
+    catch (const std::exception& ex) {
+        std::cout << "\n[Ошибка] Не удалось сохранить данные: " << ex.what() << "\n";
     }
 
     return 0;

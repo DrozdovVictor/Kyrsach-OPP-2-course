@@ -178,8 +178,6 @@ inline void printMenuAdmin(User* currentUser) {
         << "  3. Должности\n"
         << "  4. Отчёты\n"
         << "  5. Управление пользователями\n"
-        << "  6. Сохранить в файл\n"
-        << "  7. Загрузить из файла\n"
         << "  0. Выход\n"
         << "===============================================\n";
 }
@@ -190,7 +188,7 @@ inline void menuAdmin(User* currentUser, Repository<Position>& positions,
     bool running = true;
     while (running) {
         printMenuAdmin(currentUser);
-        int choice = readInt("Выбор: ", 0, 7);
+        int choice = readInt("Выбор: ", 0, 5);
 
         switch (choice) {
         case 1: employeesMenu(employees, positions, candidates); break;
@@ -199,33 +197,6 @@ inline void menuAdmin(User* currentUser, Repository<Position>& positions,
         case 4: reportsMenu(employees, candidates); break;
         case 5: {
             menuUserManagement(currentUser, users, employees);
-            break;
-        }
-        case 6: {
-            try {
-                Storage::saveAll(dataPrefix, positions, employees, candidates, users);
-                std::cout << "Данные сохранены ("
-                    << dataPrefix << "positions.txt, "
-                    << dataPrefix << "employees.txt, "
-                    << dataPrefix << "candidates.txt, "
-                    << dataPrefix << "users.txt).\n";
-            }
-            catch (const std::exception& ex) {
-                std::cout << "Ошибка сохранения: " << ex.what() << "\n";
-            }
-            break;
-        }
-        case 7: {
-            try {
-                Storage::loadAll(dataPrefix, positions, employees, candidates, users);
-                std::cout << "Данные загружены.\n"
-                    << "  Должностей:  " << positions.size() << "\n"
-                    << "  Сотрудников: " << employees.size() << "\n"
-                    << "  Кандидатов:  " << candidates.size() << "\n";
-            }
-            catch (const std::exception& ex) {
-                std::cout << "Ошибка загрузки: " << ex.what() << "\n";
-            }
             break;
         }
         case 0: {
@@ -240,18 +211,24 @@ inline void menuAdmin(User* currentUser, Repository<Position>& positions,
 // МЕНЮ HR-СПЕЦИАЛИСТА
 inline void printMenuHR(User* currentUser) {
     std::cout << "\n=== ГЛАВНОЕ МЕНЮ (HR: " << currentUser->getLogin() << ") ===\n"
-        << "  1. Нанять кандидата\n"
-        << "  2. Управление кандидатами\n"
-        << "  3. Управление должностями\n"
-        << "  4. Отчёт: Кандидаты по статусам\n"
-        << "  5. Сохранить в файл\n"
-        << "  6. Загрузить из файла\n"
+        << "  1. Мой профиль\n"
+        << "  2. Показать всех сотрудников\n"
+        << "  3. Нанять кандидата\n"
+        << "  4. Управление кандидатами\n"
+        << "  5. Управление должностями\n"
+        << "  6. Отчёт: Кандидаты по статусам\n"
         << "  0. Выход\n"
         << "========================================\n";
 }
 inline void menuHR(User* currentUser, Repository<Position>& positions,
     Repository<Employee>& employees, Repository<Candidate>& candidates,
     Repository<User>& users) {
+
+    // Ищем карточку HR-специалиста
+    Employee* me = nullptr;
+    try { me = employees.findById(currentUser->getPersonId()); }
+    catch (...) {}
+
     bool running = true;
     while (running) {
         printMenuHR(currentUser);
@@ -259,35 +236,25 @@ inline void menuHR(User* currentUser, Repository<Position>& positions,
 
         switch (choice) {
         case 1: {
+            if (me) printEmployeeDetails(me);
+            else std::cout << "Ошибка: ваша карточка сотрудника не найдена.\n";
+            break;
+        }
+        case 2: printEmployeesTable(employees); break;
+        case 3: {
             hireCandidate(employees, candidates, positions);
             break;
         }
-        case 2: {
+        case 4: {
             candidatesMenu(candidates, positions);
             break;
         }
-        case 3: {
+        case 5: {
             positionsMenu(positions, employees, candidates);
             break;
         }
-        case 4: {
-            reportCandidatesByStatus(candidates);
-            break;
-        }
-        case 5: {
-            try {
-                Storage::saveAll("data_", positions, employees, candidates, users);
-                std::cout << "Данные сохранены.\n";
-            }
-            catch (const std::exception& ex) { std::cout << "Ошибка: " << ex.what() << "\n"; }
-            break;
-        }
         case 6: {
-            try {
-                Storage::loadAll("data_", positions, employees, candidates, users);
-                std::cout << "Данные загружены.\n";
-            }
-            catch (const std::exception& ex) { std::cout << "Ошибка: " << ex.what() << "\n"; }
+            reportCandidatesByStatus(candidates);
             break;
         }
         case 0: {
@@ -392,6 +359,10 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
             try {
                 Employee* newSub = employees.findById(id);
                 if (newSub == me) { std::cout << "Нельзя быть подчинённым у себя.\n"; break; }
+                if (dynamic_cast<Developer*>(newSub) == nullptr) {
+                    std::cout << "Ошибка: подчинёнными могут быть только разработчики.\n";
+                    break;
+                }
                 mgr->addSubordinate(newSub);
                 std::cout << "Сотрудник добавлен в подчинённые.\n";
             }
@@ -455,8 +426,6 @@ inline void printMenuEmployee(Employee* me) {
     std::cout << "\n=== МЕНЮ СОТРУДНИКА (" << me->getFullName() << ") ===\n"
         << "  1. Мой профиль\n"
         << "  2. Редактировать профиль\n"
-        << "  3. Сохранить в файл\n"
-        << "  4. Загрузить из файла\n"
         << "  0. Выход\n"
         << "====================================\n";
 }
@@ -475,7 +444,7 @@ inline void menuEmployee(User* currentUser, Repository<Position>& positions,
     bool running = true;
     while (running) {
         printMenuEmployee(me);
-        int choice = readInt("Выбор: ", 0, 4);
+        int choice = readInt("Выбор: ", 0, 2);
 
         switch (choice) {
         case 1:
@@ -484,25 +453,6 @@ inline void menuEmployee(User* currentUser, Repository<Position>& positions,
         case 2:
             editMyProfile(me);
             break;
-        case 3: {
-            try {
-                Storage::saveAll("data_", positions, employees, candidates, users);
-                std::cout << "Данные сохранены.\n";
-            }
-            catch (const std::exception& ex) { std::cout << "Ошибка: " << ex.what() << "\n"; }
-            break;
-        }
-        case 4: {
-            try {
-                Storage::loadAll("data_", positions, employees, candidates, users);
-                // ВАЖНО: после загрузки старый указатель me удалён! Ищем себя заново.
-                try { me = employees.findById(currentUser->getPersonId()); }
-                catch (...) { std::cout << "Ошибка: ваша карточка была удалена из базы.\n"; return; }
-                std::cout << "Данные загружены.\n";
-            }
-            catch (const std::exception& ex) { std::cout << "Ошибка: " << ex.what() << "\n"; }
-            break;
-        }
         case 0:
             running = false;
             break;
