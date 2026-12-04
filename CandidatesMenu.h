@@ -66,6 +66,7 @@ inline void candPrintDetails(Candidate* c) {
 
     Position* p = c->getDesiredPosition();
     t.addRow({ "Желаемая должность", p ? p->getTitle() : "-" });
+    t.addRow({ "Грейд должности", p ? gradeToStr(p->getGrade()) : "-" });
 
     std::cout << "\n--- Карточка кандидата ---\n";
     t.print();
@@ -119,7 +120,6 @@ inline Candidate* createCandidateInteractive(Repository<Candidate>& candidates) 
 inline void editCandidate(Candidate* c, Repository<Position>& positions) {
     bool running = true;
     while (running) {
-        clearConsole();
         std::cout << "\n--- РЕДАКТИРОВАНИЕ ---\n"
             << "  1. ФИО\n  2. Контакты\n  3. Резюме\n"
             << "  4. Статус\n  5. Желаемая должность\n"
@@ -172,12 +172,10 @@ inline void deleteCandidate(Repository<Candidate>& candidates) {
         std::cout << "Ошибка: " << ex.what() << "\n";
     }
 }
-
 // Поиск кандидата
 inline void searchCandidateMenu(Repository<Candidate>& candidates) {
     bool running = true;
     while (running) {
-        clearConsole();
         std::cout << "\n--- ПОИСК КАНДИДАТА ---\n"
             << "  1. Поиск по ID\n"
             << "  2. Поиск по ФИО\n"
@@ -223,7 +221,6 @@ inline void searchCandidateMenu(Repository<Candidate>& candidates) {
         }
     }
 }
-
 // Фильтр кандидата (по статусу и/или по желаемой должности)
 inline void filterCandidatesMenu(Repository<Candidate>& candidates, Repository<Position>& positions) {
     std::cout << "\n--- ФИЛЬТР КАНДИДАТОВ ---\n"
@@ -278,7 +275,6 @@ inline void filterCandidatesMenu(Repository<Candidate>& candidates, Repository<P
     if (found > 0) t.print();
     else std::cout << "Кандидатов по заданным критериям не найдено.\n";
 }
-
 // Сортировка кандидатов по статусу
 inline void sortCandidatesMenu(Repository<Candidate>& candidates) {
     std::cout << "\n--- СОРТИРОВКА КАНДИДАТОВ ---\n"
@@ -310,7 +306,6 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
     Repository<Position>& positions) {
     bool running = true;
     while (running) {
-        clearConsole();
         printCandidatesMenu();
         int choice = readInt("Выбор: ", 0, 8);
 

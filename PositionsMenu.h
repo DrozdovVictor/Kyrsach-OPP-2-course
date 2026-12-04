@@ -101,8 +101,7 @@ inline void deletePositionInteractive(Repository<Position>& positions,
 inline void positionsMenu(Repository<Position>& positions, Repository<Employee>& employees,
     Repository<Candidate>& candidates) {
     bool running = true;
-    while (running) {
-        clearConsole();
+    while (running) {      
         printPositionsMenu();
         int choice = readInt("Выбор: ", 0, 4);
 

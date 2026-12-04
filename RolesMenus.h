@@ -20,26 +20,26 @@ inline void createUserInteractive(User* currentUser, Repository<User>& users, Re
     std::cout << "Выберите роль:\n"
         << "  1. HR-специалист\n"
         << "  2. Менеджер\n"
-        << "  3. Сотрудник (Разработчик/Дизайнер и т.д.)\n"
-        << "  4. Кандидат (если у вас есть их ID)\n";
-    int roleChoice = readInt("Выбор: ", 1, 4);
+        << "  3. Сотрудник (Разработчик/Дизайнер и т.д.)\n";
+    int roleChoice = readInt("Выбор: ", 1, 3);
     int role = (roleChoice == 1) ? ROLE_HR : (roleChoice == 2) ? ROLE_MANAGER : ROLE_EMPLOYEE;
 
-    int personId = -1;
-    if (roleChoice <= 3) { // Если это сотрудник
-        std::cout << "\nСписок сотрудников:\n";
-        Table t({ "ID", "ФИО", "Роль" });
-        for (Employee* e : employees.getAll()) {
-            t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole() });
-        }
-        t.print();
-        personId = readInt("Введите ID сотрудника для привязки: ");
-
-        try { employees.findById(personId); }
-        catch (...) { std::cout << "Ошибка: Сотрудник с таким ID не найден.\n"; return; }
+    // Привязка к сотруднику (обязательна для всех, кроме админа)
+    std::cout << "\nСписок сотрудников:\n";
+    Table t({ "ID", "ФИО", "Роль" });
+    for (Employee* e : employees.getAll()) {
+        t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole() });
     }
-    else {
-        personId = readInt("Введите ID кандидата: "); // Для простоты не проверяем в репозитории кандидатов
+    t.print();
+
+    int personId = readInt("Введите ID сотрудника для привязки: ");
+
+    try {
+        employees.findById(personId);
+    }
+    catch (...) {
+        std::cout << "Ошибка: Сотрудник с таким ID не найден.\n";
+        return;
     }
 
     int newId = users.getNextAvailableId();
@@ -56,7 +56,6 @@ inline void editUserInteractive(User* currentUser, Repository<User>& users, Repo
 
     bool running = true;
     while (running) {
-        clearConsole();
         std::cout << "\n--- РЕДАКТИРОВАНИЕ ПОЛЬЗОВАТЕЛЯ #" << target->getId() << " ---\n"
             << "  1. Логин\n"
             << "  2. Пароль\n"
@@ -142,18 +141,20 @@ inline void deleteUserInteractive(User* currentUser, Repository<User>& users) {
 inline void menuUserManagement(User* currentUser, Repository<User>& users, Repository<Employee>& employees) {
     bool running = true;
     while (running) {
-        clearConsole();
         std::cout << "\n=== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ ===\n"
-            << "  1. Показать всех пользователей\n"
-            << "  2. Создать пользователя\n"
-            << "  3. Редактировать пользователя\n"
-            << "  4. Удалить пользователя\n"
+            << "  1. Создать пользователя\n"
+            << "  2. Редактировать пользователя\n"
+            << "  3. Удалить пользователя\n"
+            << "  4. Показать всех пользователей\n"
             << "  0. Назад\n"
             << "==================================\n";
         int choice = readInt("Выбор: ", 0, 4);
 
         switch (choice) {
-        case 1: {
+        case 1: createUserInteractive(currentUser, users, employees); break;
+        case 2: editUserInteractive(currentUser, users, employees); break;
+        case 3: deleteUserInteractive(currentUser, users); break;
+        case 4: {
             if (users.empty()) { std::cout << "  (список пуст)\n"; break; }
             Table t({ "ID", "Логин", "Пароль", "Роль", "ID Сотрудника" });
             for (User* u : users.getAll()) {
@@ -165,9 +166,6 @@ inline void menuUserManagement(User* currentUser, Repository<User>& users, Repos
             t.print();
             break;
         }
-        case 2: createUserInteractive(currentUser, users, employees); break;
-        case 3: editUserInteractive(currentUser, users, employees); break;
-        case 4: deleteUserInteractive(currentUser, users); break;
         case 0: running = false; break;
         }
     }
@@ -175,7 +173,7 @@ inline void menuUserManagement(User* currentUser, Repository<User>& users, Repos
 
 // МЕНЮ АДМИНИСТРАТОРА
 inline void printMenuAdmin(User* currentUser) {
-    std::cout << "\n=== ГЛАВНОЕ МЕНЮ (АДМИНИСТРАТОР: " << currentUser->getLogin() << ") ===\n"
+    std::cout << "=== ГЛАВНОЕ МЕНЮ (АДМИНИСТРАТОР: " << currentUser->getLogin() << ") ===\n"
         << "  1. Сотрудники\n"
         << "  2. Кандидаты\n"
         << "  3. Должности\n"
@@ -214,7 +212,7 @@ inline void menuAdmin(User* currentUser, Repository<Position>& positions,
 
 // МЕНЮ HR-СПЕЦИАЛИСТА
 inline void printMenuHR(User* currentUser) {
-    std::cout << "\n=== ГЛАВНОЕ МЕНЮ (HR: " << currentUser->getLogin() << ") ===\n"
+    std::cout << "=== ГЛАВНОЕ МЕНЮ (HR: " << currentUser->getLogin() << ") ===\n"
         << "  1. Мой профиль\n"
         << "  2. Показать всех сотрудников\n"
         << "  3. Нанять кандидата\n"
@@ -235,7 +233,6 @@ inline void menuHR(User* currentUser, Repository<Position>& positions,
 
     bool running = true;
     while (running) {
-        clearConsole();
         printMenuHR(currentUser);
         int choice = readInt("Выбор: ", 0, 6);
 
@@ -329,7 +326,7 @@ inline void sortSubordinates(Manager* mgr) {
 }
 
 inline void printMenuManager(Employee* me) {
-    std::cout << "\n=== МЕНЮ МЕНЕДЖЕРА (" << me->getFullName() << ") ===\n"
+    std::cout << "=== МЕНЮ МЕНЕДЖЕРА (" << me->getFullName() << ") ===\n"
         << "  1. Мой профиль\n"
         << "  2. Добавить подчинённого\n"
         << "  3. Удалить подчинённого\n"
@@ -354,7 +351,6 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
 
     bool running = true;
     while (running) {
-        clearConsole();
         printMenuManager(me);
         int choice = readInt("Выбор: ", 0, 8);
 
@@ -430,7 +426,7 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
 
 // МЕНЮ СОТРУДНИКА
 inline void printMenuEmployee(Employee* me) {
-    std::cout << "\n=== МЕНЮ СОТРУДНИКА (" << me->getFullName() << ") ===\n"
+    std::cout << "=== МЕНЮ СОТРУДНИКА (" << me->getFullName() << ") ===\n"
         << "  1. Мой профиль\n"
         << "  2. Редактировать профиль\n"
         << "  0. Выход\n"

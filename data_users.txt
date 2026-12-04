@@ -1,5 +1,7 @@
 # id|login|password|role|personId
 1|admin|admin|0|-1
 2|alice|alice12345|2|4
-3|oleg|oleg3000|3|2
-4|boris|boris5000|1|5
+3|boris|boris12345|1|5
+4|max|max12345|3|1
+5|oleg|oleg12345|3|2
+6|evgeniy|evgeniy12345|3|3

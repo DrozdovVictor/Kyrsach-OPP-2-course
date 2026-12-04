@@ -5,6 +5,8 @@
 
 #include <algorithm>  // Для сортировки
 
+inline std::string gradeToStr(int g);
+
 namespace kyrsach {
 
     // Вспомогательная функция: считает количество символов в UTF-8,
@@ -84,7 +86,7 @@ namespace kyrsach {
             return a->getId() < b->getId();
             });
 
-        Table t({ "ID", "ФИО", "Роль", "Должность", "Статус" });
+        Table t({ "ID", "ФИО", "Роль", "Должность", "Грейд", "Статус" });
         for (Employee* e : list) {
             std::string statusStr = (e->getStatus() == STATUS_ACTIVE) ? "Работает" :
                 (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
@@ -97,6 +99,7 @@ namespace kyrsach {
                 e->getFullName(),
                 e->getRole(),
                 posStr,
+                gradeToStr(e->getGrade()),
                 statusStr
                 });
         }
@@ -114,18 +117,23 @@ namespace kyrsach {
             return a->getId() < b->getId();
             });
 
+
         Table t({ "ID", "ФИО", "Статус", "Желаемая должность" });
         for (Candidate* c : list) {
             std::string statusStr = (c->getStatus() == CAND_NEW) ? "Новый" :
                 (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" :
                 (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
+
             Position* p = c->getDesiredPosition();
             std::string pos = p ? p->getTitle() : "-";
+            std::string reqGrade = p ? gradeToStr(p->getGrade()) : "-"; // <--- Грейд должности
+
             t.addRow({
                 std::to_string(c->getId()),
                 c->getFullName(),
                 statusStr,
-                pos
+                pos,
+                reqGrade
                 });
         }
         t.print();

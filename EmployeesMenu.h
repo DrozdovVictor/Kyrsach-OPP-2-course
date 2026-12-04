@@ -225,8 +225,7 @@ inline void assignPosition(Employee* e, Repository<Position>& positions) {
 // Для всех сотрудников в их аккаунтах
 inline void editMyProfile(Employee* e) {
     bool running = true;
-    while (running) {
-        clearConsole();
+    while (running) {      
         std::cout << "\n--- РЕДАКТИРОВАНИЕ ПРОФИЛЯ ---\n"
             << "  1. ФИО\n"
             << "  2. Контакты\n"
@@ -523,7 +522,6 @@ inline void employeeOperationsMenu(Repository<Employee>& employees,
 
     bool running = true;
     while (running) {
-        clearConsole();
         std::cout << "\n--- СПЕЦИФИЧНЫЕ ОПЕРАЦИИ ---\n";
 
         int next = 1;
@@ -566,8 +564,7 @@ inline void employeeOperationsMenu(Repository<Employee>& employees,
 // Редактирование сотрудника
 inline void editEmployee(Employee* e, Repository<Position>& positions) {
     bool running = true;
-    while (running) {
-        clearConsole();
+    while (running) {     
         std::cout << "\n--- РЕДАКТИРОВАНИЕ ---\n"
             << "  1. ФИО\n"
             << "  2. Контакты\n"
@@ -600,6 +597,18 @@ inline void editEmployee(Employee* e, Repository<Position>& positions) {
             break;
         }
         case 4: {
+            int g = readInt("Новый грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид, -1-отмена): ", -1, GRADE_LEAD);
+            if (g != -1) {
+                // ПРОВЕРКА: если есть должность, нельзя ставить грейд ниже её грейда
+                Position* pos = e->getPosition();
+                if (pos != nullptr && g < pos->getGrade()) {
+                    std::cout << "Ошибка: нельзя понизить грейд ниже грейда текущей должности ("
+                        << gradeToStr(pos->getGrade()) << ").\n";
+                    break;
+                }
+                e->setGrade(g);
+                std::cout << "Грейд обновлён.\n";
+            }
             assignPosition(e, positions); // Проверка грейда будет внутри этой функции
             break;
         }
@@ -647,7 +656,6 @@ inline void deleteEmployee(Repository<Employee>& employees) {
 inline void searchEmployeeMenu(Repository<Employee>& employees) {
     bool running = true;
     while (running) {
-        clearConsole();
         std::cout << "\n--- ПОИСК СОТРУДНИКА ---\n"
             << "  1. Поиск по ID\n"
             << "  2. Поиск по ФИО\n"
@@ -813,7 +821,7 @@ inline void employeesMenu(Repository<Employee>& employees,
     Repository<Position>& positions, Repository<Candidate>& candidates) {
     bool running = true;
     while (running) {
-        clearConsole();
+        
         printEmployeesMenu();
         int choice = readInt("Выбор: ", 0, 9);
 

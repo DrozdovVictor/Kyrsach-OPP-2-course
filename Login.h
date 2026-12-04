@@ -30,7 +30,7 @@ namespace kyrsach {
     }
 
     inline User* login(Repository<User>& users) {
-        std::cout << "\n=== бунд б яхярелс ===\n";
+        std::cout << "=== бунд б яхярелс ===\n";
         const int MAX_ATTEMPTS = 3;
 
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; ++attempt) {

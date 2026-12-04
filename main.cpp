@@ -48,6 +48,7 @@ int main() {
 
     // Авторизация
     User* currentUser = login(users);
+
     if (currentUser == nullptr) {
         // Если не смог войти, сохраняем на всякий случай и выходим
         try { Storage::saveAll(dataPrefix, positions, employees, candidates, users); }
