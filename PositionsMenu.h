@@ -102,6 +102,7 @@ inline void positionsMenu(Repository<Position>& positions, Repository<Employee>&
     Repository<Candidate>& candidates) {
     bool running = true;
     while (running) {
+        clearConsole();
         printPositionsMenu();
         int choice = readInt("Выбор: ", 0, 4);
 

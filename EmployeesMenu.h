@@ -226,6 +226,7 @@ inline void assignPosition(Employee* e, Repository<Position>& positions) {
 inline void editMyProfile(Employee* e) {
     bool running = true;
     while (running) {
+        clearConsole();
         std::cout << "\n--- ÐÅÄÀÊÒÈÐÎÂÀÍÈÅ ÏÐÎÔÈËß ---\n"
             << "  1. ÔÈÎ\n"
             << "  2. Êîíòàêòû\n"
@@ -522,6 +523,7 @@ inline void employeeOperationsMenu(Repository<Employee>& employees,
 
     bool running = true;
     while (running) {
+        clearConsole();
         std::cout << "\n--- ÑÏÅÖÈÔÈ×ÍÛÅ ÎÏÅÐÀÖÈÈ ---\n";
 
         int next = 1;
@@ -565,6 +567,7 @@ inline void employeeOperationsMenu(Repository<Employee>& employees,
 inline void editEmployee(Employee* e, Repository<Position>& positions) {
     bool running = true;
     while (running) {
+        clearConsole();
         std::cout << "\n--- ÐÅÄÀÊÒÈÐÎÂÀÍÈÅ ---\n"
             << "  1. ÔÈÎ\n"
             << "  2. Êîíòàêòû\n"
@@ -644,6 +647,7 @@ inline void deleteEmployee(Repository<Employee>& employees) {
 inline void searchEmployeeMenu(Repository<Employee>& employees) {
     bool running = true;
     while (running) {
+        clearConsole();
         std::cout << "\n--- ÏÎÈÑÊ ÑÎÒÐÓÄÍÈÊÀ ---\n"
             << "  1. Ïîèñê ïî ID\n"
             << "  2. Ïîèñê ïî ÔÈÎ\n"
@@ -809,6 +813,7 @@ inline void employeesMenu(Repository<Employee>& employees,
     Repository<Position>& positions, Repository<Candidate>& candidates) {
     bool running = true;
     while (running) {
+        clearConsole();
         printEmployeesMenu();
         int choice = readInt("Âûáîð: ", 0, 9);
 

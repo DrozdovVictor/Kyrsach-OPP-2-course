@@ -119,6 +119,7 @@ inline Candidate* createCandidateInteractive(Repository<Candidate>& candidates) 
 inline void editCandidate(Candidate* c, Repository<Position>& positions) {
     bool running = true;
     while (running) {
+        clearConsole();
         std::cout << "\n--- ÐÅÄÀÊÒÈÐÎÂÀÍÈÅ ---\n"
             << "  1. ÔÈÎ\n  2. Êîíòàêòû\n  3. Ðåçþìå\n"
             << "  4. Ñòàòóñ\n  5. Æåëàåìàÿ äîëæíîñòü\n"
@@ -176,6 +177,7 @@ inline void deleteCandidate(Repository<Candidate>& candidates) {
 inline void searchCandidateMenu(Repository<Candidate>& candidates) {
     bool running = true;
     while (running) {
+        clearConsole();
         std::cout << "\n--- ÏÎÈÑÊ ÊÀÍÄÈÄÀÒÀ ---\n"
             << "  1. Ïîèñê ïî ID\n"
             << "  2. Ïîèñê ïî ÔÈÎ\n"
@@ -308,6 +310,7 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
     Repository<Position>& positions) {
     bool running = true;
     while (running) {
+        clearConsole();
         printCandidatesMenu();
         int choice = readInt("Âûáîð: ", 0, 8);
 

@@ -60,6 +60,7 @@ inline void reportsMenu(Repository<Employee>& employees,
     Repository<Candidate>& candidates) {
     bool running = true;
     while (running) {
+        clearConsole();
         printReportsMenu();
         int choice = readInt("Выбор: ", 0, 2);
 

@@ -2,6 +2,8 @@
 #include <iostream>
 #include <string>
 
+#include <cstdlib> // для system()
+
 #include "Person.h"
 
 namespace kyrsach {
@@ -12,6 +14,10 @@ namespace kyrsach {
     inline void clearInput() {
         std::cin.clear();
         std::cin.ignore(1000, '\n');
+    }
+
+    inline void clearConsole() {
+        system("cls"); // Очистка консоли для Windows
     }
 
     inline int readInt(const std::string& prompt,

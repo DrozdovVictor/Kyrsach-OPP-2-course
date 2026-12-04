@@ -6,10 +6,11 @@ inline void createUserInteractive(User* currentUser, Repository<User>& users, Re
     std::string login = readLine("Логин: ");
     if (login.empty()) { std::cout << "Логин не может быть пустым.\n"; return; }
 
-    // Проверка на уникальность логина
+    // Проверка на уникальность логина (без учета регистра)
+    std::string lowerLogin = toLower(login);
     for (User* u : users.getAll()) {
-        if (u->getLogin() == login) {
-            std::cout << "Ошибка: пользователь с таким логином уже существует.\n";
+        if (toLower(u->getLogin()) == lowerLogin) {
+            std::cout << "Ошибка: пользователь с таким логином уже существует (регистр не важен).\n";
             return;
         }
     }
@@ -55,6 +56,7 @@ inline void editUserInteractive(User* currentUser, Repository<User>& users, Repo
 
     bool running = true;
     while (running) {
+        clearConsole();
         std::cout << "\n--- РЕДАКТИРОВАНИЕ ПОЛЬЗОВАТЕЛЯ #" << target->getId() << " ---\n"
             << "  1. Логин\n"
             << "  2. Пароль\n"
@@ -140,6 +142,7 @@ inline void deleteUserInteractive(User* currentUser, Repository<User>& users) {
 inline void menuUserManagement(User* currentUser, Repository<User>& users, Repository<Employee>& employees) {
     bool running = true;
     while (running) {
+        clearConsole();
         std::cout << "\n=== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ ===\n"
             << "  1. Показать всех пользователей\n"
             << "  2. Создать пользователя\n"
@@ -187,6 +190,7 @@ inline void menuAdmin(User* currentUser, Repository<Position>& positions,
     const std::string dataPrefix = "data_";
     bool running = true;
     while (running) {
+        clearConsole();
         printMenuAdmin(currentUser);
         int choice = readInt("Выбор: ", 0, 5);
 
@@ -231,6 +235,7 @@ inline void menuHR(User* currentUser, Repository<Position>& positions,
 
     bool running = true;
     while (running) {
+        clearConsole();
         printMenuHR(currentUser);
         int choice = readInt("Выбор: ", 0, 6);
 
@@ -349,6 +354,7 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
 
     bool running = true;
     while (running) {
+        clearConsole();
         printMenuManager(me);
         int choice = readInt("Выбор: ", 0, 8);
 
@@ -400,6 +406,7 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
 
             bool skillMenu = true;
             while (skillMenu) {
+                clearConsole();
                 std::cout << "\n--- НАВЫКИ СОТРУДНИКА " << sub->getFullName() << " ---\n"
                     << "  1. Добавить\n  2. Редактировать\n  3. Удалить\n"
                     << "  4. Показать\n  5. Сортировать\n  0. Назад\n"
@@ -443,6 +450,7 @@ inline void menuEmployee(User* currentUser, Repository<Position>& positions,
 
     bool running = true;
     while (running) {
+        clearConsole();
         printMenuEmployee(me);
         int choice = readInt("Выбор: ", 0, 2);
 
