@@ -29,6 +29,14 @@ namespace kyrsach {
         return password;
     }
 
+    inline std::string hashPassword(const std::string& password) {
+        unsigned long hash = 5381;
+        for (char c : password) {
+            hash = ((hash << 5) + hash) + static_cast<unsigned char>(c); // hash * 33 + c
+        }
+        return std::to_string(hash);
+    }
+
     inline User* login(Repository<User>& users) {
         std::cout << "=== ВХОД В СИСТЕМУ ===\n";
         const int MAX_ATTEMPTS = 3;
@@ -36,14 +44,16 @@ namespace kyrsach {
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; ++attempt) {
             std::string user = readLine("Логин: ");
             std::string pass = readPassword("Пароль: ");
+            std::string hashedPass = hashPassword(pass);
 
             for (User* u : users.getAll()) {
-                if (u->getLogin() == user && u->getPassword() == pass) {
-                    //std::cout << "\nУспешный вход! Добро пожаловать, " << u->getLogin() << " (" << u->getRoleName() << ").\n";
+                // Сравниваем с хешем в базе
+                if (u->getLogin() == user && u->getPassword() == hashedPass) {
                     std::cout << "\nДобро пожаловать, " << u->getLogin() << "!\n";
                     return u;
                 }
             }
+
             std::cout << "Неверный логин или пароль. Осталось попыток: " << (MAX_ATTEMPTS - attempt) << "\n";
         }
         std::cout << "Превышено число попыток. Выход.\n";

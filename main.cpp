@@ -38,7 +38,7 @@ int main() {
 
     // Если пользователей нет (первый запуск) — создаем дефолтного админа
     if (users.empty()) {
-        users.add(new User(1, "admin", "admin", ROLE_ADMIN, -1));
+        users.add(new User(1, "admin", hashPassword("admin"), ROLE_ADMIN, -1));
         try {
             Storage::saveUsers(dataPrefix + "users.txt", users);
         }

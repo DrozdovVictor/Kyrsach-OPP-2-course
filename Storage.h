@@ -164,7 +164,15 @@ namespace kyrsach {
                 Date hd{ std::stoi(parts[9]), std::stoi(parts[10]), std::stoi(parts[11]) };
                 int status = std::stoi(parts[12]);
                 int posIdx = std::stoi(parts[13]);
-                std::string extra = (parts.size() > 14) ? parts[14] : "";
+
+                // Склеиваем всё, что относится к extra (грейд, подчиненные, навыки) обратно через |
+                std::string extra = "";
+                if (parts.size() > 14) {
+                    extra = parts[14];
+                    for (size_t i = 15; i < parts.size(); ++i) {
+                        extra += "|" + parts[i];
+                    }
+                }
 
                 if (id > maxId) maxId = id;
                 if (pn > maxPersonnel) maxPersonnel = pn;

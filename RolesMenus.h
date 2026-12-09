@@ -43,7 +43,7 @@ inline void createUserInteractive(User* currentUser, Repository<User>& users, Re
     }
 
     int newId = users.getNextAvailableId();
-    users.add(new User(newId, login, pass, role, personId));
+    users.add(new User(newId, login, hashPassword(pass), role, personId));
     std::cout << "œÓÎ¸ÁÓ‚‡ÚÂÎ¸ ÛÒÔÂ¯ÌÓ ÒÓÁ‰‡Ì! (ID: " << newId << ")\n";
 }
 inline void editUserInteractive(User* currentUser, Repository<User>& users, Repository<Employee>& employees) {
@@ -77,7 +77,7 @@ inline void editUserInteractive(User* currentUser, Repository<User>& users, Repo
         case 2: {
             std::string newPass = readLine("ÕÓ‚˚È Ô‡ÓÎ¸: ");
             if (!newPass.empty()) {
-                target->setPassword(newPass);
+                target->setPassword(hashPassword(newPass));
                 std::cout << "œ‡ÓÎ¸ ËÁÏÂÌ∏Ì.\n";
             }
             break;
@@ -212,7 +212,7 @@ inline void menuAdmin(User* currentUser, Repository<Position>& positions,
 
 // Ã≈Õﬁ HR-—œ≈÷»¿À»—“¿
 inline void printMenuHR(User* currentUser) {
-    std::cout << "=== √À¿¬ÕŒ≈ Ã≈Õﬁ (HR: " << currentUser->getLogin() << ") ===\n"
+    std::cout << "\n=== √À¿¬ÕŒ≈ Ã≈Õﬁ (HR: " << currentUser->getLogin() << ") ===\n"
         << "  1. ÃÓÈ ÔÓÙËÎ¸\n"
         << "  2. œÓÍ‡Á‡Ú¸ ‚ÒÂı ÒÓÚÛ‰ÌËÍÓ‚\n"
         << "  3. Õ‡ÌˇÚ¸ Í‡Ì‰Ë‰‡Ú‡\n"
@@ -326,7 +326,7 @@ inline void sortSubordinates(Manager* mgr) {
 }
 
 inline void printMenuManager(Employee* me) {
-    std::cout << "=== Ã≈Õﬁ Ã≈Õ≈ƒ∆≈–¿ (" << me->getFullName() << ") ===\n"
+    std::cout << "\n=== Ã≈Õﬁ Ã≈Õ≈ƒ∆≈–¿ (" << me->getFullName() << ") ===\n"
         << "  1. ÃÓÈ ÔÓÙËÎ¸\n"
         << "  2. ƒÓ·‡‚ËÚ¸ ÔÓ‰˜ËÌ∏ÌÌÓ„Ó\n"
         << "  3. ”‰‡ÎËÚ¸ ÔÓ‰˜ËÌ∏ÌÌÓ„Ó\n"
@@ -402,7 +402,6 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
 
             bool skillMenu = true;
             while (skillMenu) {
-                clearConsole();
                 std::cout << "\n--- Õ¿¬€ » —Œ“–”ƒÕ» ¿ " << sub->getFullName() << " ---\n"
                     << "  1. ƒÓ·‡‚ËÚ¸\n  2. –Â‰‡ÍÚËÓ‚‡Ú¸\n  3. ”‰‡ÎËÚ¸\n"
                     << "  4. œÓÍ‡Á‡Ú¸\n  5. —ÓÚËÓ‚‡Ú¸\n  0. Õ‡Á‡‰\n"
@@ -426,7 +425,7 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
 
 // Ã≈Õﬁ —Œ“–”ƒÕ» ¿
 inline void printMenuEmployee(Employee* me) {
-    std::cout << "=== Ã≈Õﬁ —Œ“–”ƒÕ» ¿ (" << me->getFullName() << ") ===\n"
+    std::cout << "\n=== Ã≈Õﬁ —Œ“–”ƒÕ» ¿ (" << me->getFullName() << ") ===\n"
         << "  1. ÃÓÈ ÔÓÙËÎ¸\n"
         << "  2. –Â‰‡ÍÚËÓ‚‡Ú¸ ÔÓÙËÎ¸\n"
         << "  0. ¬˚ıÓ‰\n"

@@ -31,7 +31,7 @@ namespace kyrsach {
             rows.push_back(r);
         }
 
-        void print() const {
+        void print(std::ostream& os = std::cout) const {
             if (headers.empty()) return;
             std::vector<size_t> widths(headers.size(), 0);
 
@@ -46,28 +46,28 @@ namespace kyrsach {
             }
 
             auto print_sep = [&]() {
-                std::cout << "+";
-                for (size_t w : widths) std::cout << std::string(w + 2, '-') << "+";
-                std::cout << "\n";
+                os << "+";
+                for (size_t w : widths) os << std::string(w + 2, '-') << "+";
+                os << "\n";
                 };
 
             print_sep();
             // Заголовки
-            std::cout << "|";
+            os << "|";
             for (size_t i = 0; i < headers.size(); ++i) {
-                std::cout << " " << headers[i] << std::string(widths[i] - utf8_length(headers[i]), ' ') << " |";
+                os << " " << headers[i] << std::string(widths[i] - utf8_length(headers[i]), ' ') << " |";
             }
-            std::cout << "\n";
+            os << "\n";
             print_sep();
 
             // Данные
             for (const auto& row : rows) {
-                std::cout << "|";
+                os << "|";
                 for (size_t i = 0; i < headers.size(); ++i) {
                     std::string val = (i < row.size()) ? row[i] : "";
-                    std::cout << " " << val << std::string(widths[i] - utf8_length(val), ' ') << " |";
+                    os << " " << val << std::string(widths[i] - utf8_length(val), ' ') << " |";
                 }
-                std::cout << "\n";
+                os << "\n";
             }
             print_sep();
             //std::cout << rows.size() << " строк(и) в наборе\n";
@@ -152,5 +152,4 @@ namespace kyrsach {
         }
         t.print();
     }
-
 }

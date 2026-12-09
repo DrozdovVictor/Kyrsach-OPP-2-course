@@ -429,14 +429,25 @@ inline void hireCandidate(Repository<Employee>& employees, Repository<Candidate>
         return;
     }
 
-    // 1. Выводим таблицу всех кандидатов
-    Table t({ "ID", "ФИО", "Желаемая должность", "Статус" });
+    // Выводим таблицу всех кандидатов
+    Table t({ "ID", "ФИО", "Желаемая должность", "Грейд", "Статус" });
     for (Candidate* c : candidates.getAll()) {
         std::string st = (c->getStatus() == CAND_NEW) ? "Новый" :
             (c->getStatus() == CAND_INTERVIEW) ? "Собеседование" :
             (c->getStatus() == CAND_OFFERED) ? "Оффер" : "Отказ";
+
         Position* p = c->getDesiredPosition();
-        t.addRow({ std::to_string(c->getId()), c->getFullName(), p ? p->getTitle() : "—", st });
+
+        // Вычисляем грейд должности
+        std::string gradeStr = p ? gradeToStr(p->getGrade()) : "—";
+
+        t.addRow({
+            std::to_string(c->getId()),
+            c->getFullName(),
+            p ? p->getTitle() : "—",
+            gradeStr,
+            st
+            });
     }
     t.print();
 
@@ -462,10 +473,10 @@ inline void hireCandidate(Repository<Employee>& employees, Repository<Candidate>
     Employee* newEmp = nullptr;
     int newId = employees.getNextAvailableId();
 
-    // 2. Создаем сотрудника в зависимости от роли
+    // Создаем сотрудника в зависимости от роли
     switch (role) {
     case 1: {
-        int grade = readInt("Уровень (0-юниор, 1-мидл, 2-сеньор, 3-лид): ", GRADE_JUNIOR, GRADE_LEAD);
+        int grade = readInt("Уровень (0-джуниор, 1-мидл, 2-сеньор, 3-лид): ", GRADE_JUNIOR, GRADE_LEAD);
         newEmp = EmployeeFactory::createDeveloper(newId, c->getFullName(), c->getBirthDay(), c->getContacts(), today, grade);
         break;
     }
@@ -480,7 +491,7 @@ inline void hireCandidate(Repository<Employee>& employees, Repository<Candidate>
     }
     }
 
-    // 3. Назначаем должность с проверкой грейда
+    // Назначаем должность с проверкой грейда
     if (c->getDesiredPosition() != nullptr) {
         Position* p = c->getDesiredPosition();
         if (p->getGrade() > newEmp->getGrade()) {

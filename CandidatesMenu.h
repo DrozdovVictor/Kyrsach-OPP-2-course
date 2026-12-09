@@ -375,6 +375,3 @@ inline void candidatesMenu(Repository<Candidate>& candidates,
         }
     }
 }
-
-void menuCandidateOperations(Repository<Candidate>& candidates,
-    Repository<Position>& positions);
