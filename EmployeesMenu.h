@@ -407,6 +407,12 @@ inline void addSubordinate(Employee* e, Repository<Employee>& employees) {
         return;
     }
 
+    // Подчинённым может быть только разработчик
+    if (dynamic_cast<Developer*>(sub) == nullptr) {
+        std::cout << "Ошибка: подчинёнными могут быть только разработчики.\n";
+        return;
+    }
+
     mgr->addSubordinate(sub);
     std::cout << "Подчинённый добавлен (всего: "
         << mgr->getSubordinatesCount() << ").\n";
@@ -608,18 +614,6 @@ inline void editEmployee(Employee* e, Repository<Position>& positions) {
             break;
         }
         case 4: {
-            int g = readInt("Новый грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид, -1-отмена): ", -1, GRADE_LEAD);
-            if (g != -1) {
-                // ПРОВЕРКА: если есть должность, нельзя ставить грейд ниже её грейда
-                Position* pos = e->getPosition();
-                if (pos != nullptr && g < pos->getGrade()) {
-                    std::cout << "Ошибка: нельзя понизить грейд ниже грейда текущей должности ("
-                        << gradeToStr(pos->getGrade()) << ").\n";
-                    break;
-                }
-                e->setGrade(g);
-                std::cout << "Грейд обновлён.\n";
-            }
             assignPosition(e, positions); // Проверка грейда будет внутри этой функции
             break;
         }
@@ -678,10 +672,18 @@ inline void searchEmployeeMenu(Repository<Employee>& employees) {
             int id = readInt("Введите id: ");
             try {
                 Employee* e = employees.findById(id);
-                Table t({ "ID", "ФИО", "Роль", "Должность", "Статус" });
+                Table t({ "ID", "ФИО", "Роль", "Грейд", "Должность", "Грейд дол.", "Статус" });
                 std::string st = (e->getStatus() == STATUS_ACTIVE) ? "Работает" : (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
                 Position* p = e->getPosition();
-                t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole(), p ? p->getTitle() : "—", st });
+                t.addRow({
+                    std::to_string(e->getId()),
+                    e->getFullName(),
+                    e->getRole(),
+                    gradeToStr(e->getGrade()),
+                    p ? p->getTitle() : "—",
+                    p ? gradeToStr(p->getGrade()) : "—",
+                    st
+                    });
                 t.print();
             }
             catch (const NotFoundException&) {
@@ -694,13 +696,21 @@ inline void searchEmployeeMenu(Repository<Employee>& employees) {
 
             std::string lowerQuery = toLower(query);
 
-            Table t({ "ID", "ФИО", "Роль", "Должность", "Статус" });
+            Table t({ "ID", "ФИО", "Роль", "Грейд", "Должность", "Грейд дол.", "Статус" });
             int found = 0;
             for (Employee* e : employees.getAll()) {
                 if (toLower(e->getFullName()).find(lowerQuery) != std::string::npos) {
                     std::string st = (e->getStatus() == STATUS_ACTIVE) ? "Работает" : (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
                     Position* p = e->getPosition();
-                    t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole(), p ? p->getTitle() : "—", st });
+                    t.addRow({
+                        std::to_string(e->getId()),
+                        e->getFullName(),
+                        e->getRole(),
+                        gradeToStr(e->getGrade()),
+                        p ? p->getTitle() : "—",
+                        p ? gradeToStr(p->getGrade()) : "—",
+                        st
+                        });
                     found++;
                 }
             }
@@ -739,7 +749,7 @@ inline void filterEmployeesMenu(Repository<Employee>& employees) {
     std::vector<Employee*> list = employees.getAll();
     std::sort(list.begin(), list.end(), [](Employee* a, Employee* b) { return a->getId() < b->getId(); });
 
-    Table t({ "ID", "ФИО", "Роль", "Должность", "Статус" });
+    Table t({ "ID", "ФИО", "Роль", "Грейд", "Должность", "Грейд дол.", "Статус" });
     int found = 0;
 
     for (Employee* e : list) {
@@ -755,7 +765,15 @@ inline void filterEmployeesMenu(Repository<Employee>& employees) {
         if (matchRole && matchStatus) {
             std::string st = (e->getStatus() == STATUS_ACTIVE) ? "Работает" : (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
             Position* p = e->getPosition();
-            t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole(), p ? p->getTitle() : "—", st });
+            t.addRow({
+                std::to_string(e->getId()),
+                e->getFullName(),
+                e->getRole(),
+                gradeToStr(e->getGrade()),
+                p ? p->getTitle() : "-",
+                p ? gradeToStr(p->getGrade()) : "-",
+                st
+                });
             found++;
         }
     }
@@ -787,29 +805,30 @@ inline void sortEmployeesMenu(Repository<Employee>& employees) {
     }
     else if (choice == 3 || choice == 4) {
         std::sort(list.begin(), list.end(), [choice](Employee* a, Employee* b) {
-            // Лямбда-функция для получения грейда (если не разработчик, возвращаем -1)
-            auto getGrade = [](Employee* e) {
-                if (auto d = dynamic_cast<Developer*>(e)) return d->getGrade();
-                return -1;
-                };
-
-            if (choice == 3) return getGrade(a) < getGrade(b);
-            else return getGrade(a) > getGrade(b);
+            if (choice == 3) return a->getGrade() < b->getGrade();
+            else return a->getGrade() > b->getGrade();
             });
     }
 
     // Добавляем столбец "Грейд" в таблицу для наглядности
-    Table t({ "ID", "ФИО", "Роль", "Грейд", "Статус" });
+    Table t({ "ID", "ФИО", "Роль", "Грейд", "Должность", "Грейд дол.", "Статус" });
     for (Employee* e : list) {
         std::string st = (e->getStatus() == STATUS_ACTIVE) ? "Работает" :
             (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
 
-        std::string gradeStr = "—";
-        if (auto d = dynamic_cast<Developer*>(e)) {
-            gradeStr = gradeToStr(d->getGrade()); // Используем функцию, которую делали ранее
-        }
+        Position* p = e->getPosition();
+        std::string posStr = p ? p->getTitle() : "-";
+        std::string posGradeStr = p ? gradeToStr(p->getGrade()) : "-";
 
-        t.addRow({ std::to_string(e->getId()), e->getFullName(), e->getRole(), gradeStr, st });
+        t.addRow({
+            std::to_string(e->getId()),
+            e->getFullName(),
+            e->getRole(),
+            gradeToStr(e->getGrade()),
+            posStr,
+            posGradeStr,
+            st
+            });
     }
     t.print();
 }

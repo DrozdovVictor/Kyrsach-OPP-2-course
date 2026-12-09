@@ -10,7 +10,7 @@ inline void createUserInteractive(User* currentUser, Repository<User>& users, Re
     std::string lowerLogin = toLower(login);
     for (User* u : users.getAll()) {
         if (toLower(u->getLogin()) == lowerLogin) {
-            std::cout << "Ошибка: пользователь с таким логином уже существует (регистр не важен).\n";
+            std::cout << "Ошибка: пользователь с таким логином уже существует.\n";
             return;
         }
     }
@@ -360,11 +360,6 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
             int id = readInt("Введите ID сотрудника, которого хотите сделать подчинённым: ");
             try {
                 Employee* newSub = employees.findById(id);
-                if (newSub == me) { std::cout << "Нельзя быть подчинённым у себя.\n"; break; }
-                if (dynamic_cast<Developer*>(newSub) == nullptr) {
-                    std::cout << "Ошибка: подчинёнными могут быть только разработчики.\n";
-                    break;
-                }
                 mgr->addSubordinate(newSub);
                 std::cout << "Сотрудник добавлен в подчинённые.\n";
             }
@@ -382,7 +377,7 @@ inline void menuManager(User* currentUser, Repository<Employee>& employees) {
             if (subs.empty()) { std::cout << "У вас нет подчинённых.\n"; break; }
             Table t({ "ID", "ФИО", "Роль", "Навыков", "Статус" });
             for (Employee* s : subs) {
-                std::string st = (s->getStatus() == STATUS_ACTIVE) ? "Работает" : "Не работает";
+                std::string st = (s->getStatus() == STATUS_ACTIVE) ? "Работает" : (s->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
                 t.addRow({ std::to_string(s->getId()), s->getFullName(), s->getRole(), std::to_string(s->getSkillsCount()), st });
             }
             t.print();

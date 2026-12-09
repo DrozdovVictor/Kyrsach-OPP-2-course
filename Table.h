@@ -86,20 +86,22 @@ namespace kyrsach {
             return a->getId() < b->getId();
             });
 
-        Table t({ "ID", "ФИО", "Роль", "Должность", "Грейд", "Статус" });
+        Table t({ "ID", "ФИО", "Роль", "Грейд", "Должность", "Грейд дол.", "Статус" });
         for (Employee* e : list) {
             std::string statusStr = (e->getStatus() == STATUS_ACTIVE) ? "Работает" :
                 (e->getStatus() == STATUS_VACATION) ? "Отпуск" : "Уволен";
 
             Position* p = e->getPosition();
-            std::string posStr = p ? p->getTitle() : "-"; // Если должности нет, ставим прочерк
+            std::string posStr = p ? p->getTitle() : "-";
+            std::string posGradeStr = p ? gradeToStr(p->getGrade()) : "-";
 
             t.addRow({
                 std::to_string(e->getId()),
                 e->getFullName(),
                 e->getRole(),
-                posStr,
                 gradeToStr(e->getGrade()),
+                posStr,
+                posGradeStr,
                 statusStr
                 });
         }
