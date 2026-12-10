@@ -6,12 +6,12 @@
 
 namespace kyrsach {
 
-    class HRSpecialist : public Employee {
+    class HRSpecialist : public Specialist {
     public:
         HRSpecialist(int id, const std::string& fullName,
             const Date& birthDay, const ContactInfo& contacts,
             int personnelNumber, const Date& hireDate, int grade)
-            : Employee(id, fullName, birthDay, contacts,
+            : Specialist(id, fullName, birthDay, contacts,
                 personnelNumber, hireDate, grade) {}
 
         std::string getDuties() const override {

@@ -22,24 +22,31 @@
     </TypeIdentifier>
   </Class>
   <Class Name="kyrsach::Developer">
-    <Position X="10" Y="0.5" Width="1.5" />
+    <Position X="11.25" Y="0.5" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAQAAAAAAAABAAAAAAAAAAAAAIACAAAAAAAAAAAAAAA=</HashCode>
       <FileName>Developer.h</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="kyrsach::Manager">
-    <Position X="10" Y="4.5" Width="1.5" />
+    <Position X="11.25" Y="4.5" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AgQAAEAAEAABAAAAAAAAgACAAAACBAAAAAAAAAAAAAg=</HashCode>
       <FileName>Manager.h</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="kyrsach::HRSpecialist">
-    <Position X="12" Y="3" Width="1.5" />
+    <Position X="13.25" Y="3" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAQAAAAAAAABAAAAAAAAAAAAACACAAAAAAAAAAAAAAA=</HashCode>
       <FileName>HRSpecialist.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="kyrsach::Specialist">
+    <Position X="9.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Specialist.h</FileName>
     </TypeIdentifier>
   </Class>
   <Font Name="Segoe UI" Size="9" />

@@ -95,6 +95,9 @@
     <ClInclude Include="RolesMenus.h">
       <Filter>Файлы заголовков\Menus</Filter>
     </ClInclude>
+    <ClInclude Include="Specialist.h">
+      <Filter>Файлы заголовков\Classes</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="ClassDiagram.cd" />

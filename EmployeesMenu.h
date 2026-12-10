@@ -157,6 +157,7 @@ inline void printEmployeeDetails(Employee* e) {
     t.addRow({ "Статус", statusStr });
     t.addRow({ "Обязанности", e->getDuties() });
     t.addRow({ "Грейд", gradeToStr(e->getGrade()) });
+    t.addRow({ "Грейд должности", p ? gradeToStr(p->getGrade()) : "пусто" });
 
     // Специфичные поля через dynamic_cast
     if (auto dev = dynamic_cast<Developer*>(e)) {
@@ -205,14 +206,6 @@ inline void assignPosition(Employee* e, Repository<Position>& positions) {
     if (p->getGrade() > e->getGrade()) {
         std::cout << "Внимание! Грейд должности (" << gradeToStr(p->getGrade())
             << ") выше грейда сотрудника (" << gradeToStr(e->getGrade()) << ").\n"
-            << "1. Всё равно назначить\n2. Отмена\n";
-        int confirm = readInt("Выбор: ", 1, 2);
-        if (confirm == 2) return;
-    }
-
-    if (p->getGrade() < e->getGrade()) {
-        std::cout << "Внимание! Грейд должности (" << gradeToStr(p->getGrade())
-            << ") ниже грейда сотрудника (" << gradeToStr(e->getGrade()) << ").\n"
             << "1. Всё равно назначить\n2. Отмена\n";
         int confirm = readInt("Выбор: ", 1, 2);
         if (confirm == 2) return;
@@ -620,7 +613,15 @@ inline void editEmployee(Employee* e, Repository<Position>& positions) {
         case 5: {
             int g = readInt("Новый грейд (0-джуниор, 1-мидл, 2-сеньор, 3-лид, -1-отмена): ", -1, GRADE_LEAD);
             if (g != -1) {
-                e->setGrade(g); // Вызов метода базового класса
+                // ПРОВЕРКА: если есть должность, нельзя ставить грейд ниже её грейда
+                Position* pos = e->getPosition();
+                if (pos != nullptr && g < pos->getGrade()) {
+                    std::cout << "Ошибка: нельзя понизить грейд ниже грейда текущей должности ("
+                        << gradeToStr(pos->getGrade()) << ").\n";
+                    break; // Выходим из switch, не меняя грейд
+                }
+
+                e->setGrade(g);
                 std::cout << "Грейд обновлён.\n";
             }
             break;

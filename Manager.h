@@ -7,14 +7,14 @@
 
 namespace kyrsach {
 
-    class Manager : public Employee {
+    class Manager : public Specialist {
         std::vector<Employee*> subordinates; // агрегация, не владеет (подчинённые)
 
     public:
         Manager(int id, const std::string& fullName,
             const Date& birthDay, const ContactInfo& contacts,
             int personnelNumber, const Date& hireDate, int grade)
-            : Employee(id, fullName, birthDay, contacts,
+            : Specialist(id, fullName, birthDay, contacts,
                 personnelNumber, hireDate, grade) {}
 
         void addSubordinate(Employee* e) {
