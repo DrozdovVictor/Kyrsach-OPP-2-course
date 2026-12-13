@@ -162,21 +162,21 @@ namespace kyrsach {
         std::cout << "Контакты сохранены.\n";
     }
 
-    // Проверка, что кандидат не младше 15 лет
-    inline bool isAtLeast15Years(const Date& birth, const Date& hire) {
+    // Проверка, что кандидат не младше 18 лет
+    inline bool isAtLeast18Years(const Date& birth, const Date& hire) {
         int age = hire.year - birth.year;
         if (hire.month < birth.month || (hire.month == birth.month && hire.day < birth.day)) {
             age--; // День рождения в этом году ещё не наступил
         }
-        return age >= 15;
+        return age >= 18;
     }
 
     // Ввод даты найма с привязкой к дате рождения
     inline Date readHireDate(const std::string& prompt, const Date& birthDate) {
         while (true) {
             Date hire = readDate(prompt);
-            if (!isAtLeast15Years(birthDate, hire)) {
-                std::cout << "Ошибка: сотрудник должен быть старше 15 лет на момент найма.\n";
+            if (!isAtLeast18Years(birthDate, hire)) {
+                std::cout << "Ошибка: сотрудник должен быть старше 18 лет на момент найма.\n";
             }
             else {
                 return hire;

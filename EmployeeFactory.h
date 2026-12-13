@@ -5,7 +5,7 @@
 
 namespace kyrsach {
 
-    // Паттерн «Фабричный метод» (Factory Method).
+    // Паттерн «Статическая фабрика».
     // Только статические методы — экземпляр создать нельзя.
     class EmployeeFactory {
         inline static int nextPersonnelNumber = 101;

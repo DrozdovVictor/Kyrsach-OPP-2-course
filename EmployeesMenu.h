@@ -332,7 +332,7 @@ inline void sortSkills(Employee* e) {
     if (choice == 1) {
         std::sort(skills.begin(), skills.end(), [](const Skill& a, const Skill& b) {
             return a.level < b.level;
-            });
+        });
     }
     else if (choice == 2) {
         std::sort(skills.begin(), skills.end(), [](const Skill& a, const Skill& b) {
